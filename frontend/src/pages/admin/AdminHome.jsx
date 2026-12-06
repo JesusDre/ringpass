@@ -29,6 +29,14 @@ export default function AdminHome() {
         <h1>Panel de administración</h1>
         <p>Catálogos, usuarios, eventos y donaciones.</p>
       </header>
+      <h2 className="section-title">Eventos</h2>
+      <div className="grid-3">
+        <Link to="/admin/funciones" className="card card-link feature">
+          <div className="feature-icon" aria-hidden="true">🥊</div>
+          <h3>Funciones de RingMatch</h3>
+          <p>Habilita la venta de boletos y asigna organizador y recinto.</p>
+        </Link>
+      </div>
       <h2 className="section-title">Catálogos</h2>
       <div className="grid-3">
         {SECTIONS.map((s) => (

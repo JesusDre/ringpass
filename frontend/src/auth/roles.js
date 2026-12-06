@@ -25,9 +25,9 @@ export const ROLE_HOME = {
 export const ROLE_NAV = {
   SUPERADMIN: [
     { to: '/admin', label: 'Panel', end: true },
-    { to: '/admin/catalogos', label: 'Catálogos' },
-    { to: '/admin/cargos', label: 'Cargos' },
+    { to: '/admin/funciones', label: 'Funciones' },
     { to: '/admin/usuarios', label: 'Usuarios' },
+    { to: '/admin/catalogos', label: 'Catálogos' },
   ],
   ORGANIZER: [
     { to: '/organizador', label: 'Mis eventos', end: true },
