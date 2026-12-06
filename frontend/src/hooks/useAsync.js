@@ -5,6 +5,8 @@ import { errorMessage } from '../api/client.js'
  * Ejecuta una función asíncrona y expone { data, loading, error, reload }
  * para pintar los estados de carga, error y vacío.
  * Vuelve a ejecutarse cuando cambia `key` (por ejemplo, un filtro o un id).
+ * Mientras recarga conserva los datos anteriores (sin parpadeo ni perder lo escrito):
+ * muestra el spinner solo con `loading && !data`.
  */
 export default function useAsync(fn, key = '') {
   const fnRef = useRef(fn)
@@ -31,7 +33,7 @@ export default function useAsync(fn, key = '') {
   const loading = result.for !== request
 
   return {
-    data: loading ? null : result.data,
+    data: result.data,
     error: loading ? null : result.error,
     loading,
     reload,

@@ -39,6 +39,14 @@ export default function AdminHome() {
           </Link>
         ))}
       </div>
+      <h2 className="section-title">Cobros</h2>
+      <div className="grid-3">
+        <Link to="/admin/cargos" className="card card-link feature">
+          <div className="feature-icon" aria-hidden="true">％</div>
+          <h3>Cargos y comisiones</h3>
+          <p>Cargo por servicio de los boletos y comisión sobre donaciones.</p>
+        </Link>
+      </div>
     </>
   )
 }
