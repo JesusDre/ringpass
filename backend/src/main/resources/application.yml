@@ -39,6 +39,9 @@ ringpass:
   admin:
     email: ${ADMIN_EMAIL:admin@ringpass.local}
     password: ${ADMIN_PASSWORD:}
+  login:
+    max-attempts: 5
+    lock-minutes: 15
   seed-demo: ${SEED_DEMO:false}
 
 management:
