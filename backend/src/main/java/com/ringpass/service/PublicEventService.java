@@ -37,6 +37,7 @@ public class PublicEventService {
     private final EventZoneRepository zones;
     private final RmEventRepository rmEvents;
     private final RmBoutRepository rmBouts;
+    private final com.ringpass.repository.HoldRepository holds;
     private final Clock clock;
 
     /**
@@ -80,7 +81,13 @@ public class PublicEventService {
                 .filter(x -> VISIBLE.contains(x.getSalesStatus()))
                 .orElseThrow(() -> ApiException.notFound("Evento no encontrado."));
         RmEvent e = rmEvents.findById(eventId).orElseThrow(() -> ApiException.notFound("Evento no encontrado."));
-        List<ZoneInfo> zoneInfo = zones.findForSales(s.getId()).stream().map(ZoneInfo::of).toList();
+        var zs = zones.findForSales(s.getId());
+        Map<Long, Long> held = new HashMap<>();
+        if (!zs.isEmpty()) {
+            holds.heldByZone(zs.stream().map(com.ringpass.model.EventZone::getId).toList(), LocalDateTime.now(clock))
+                    .forEach(r -> held.put((Long) r[0], ((Number) r[1]).longValue()));
+        }
+        List<ZoneInfo> zoneInfo = zs.stream().map(z -> ZoneInfo.of(z, held.getOrDefault(z.getId(), 0L))).toList();
         List<Bout> card = rmBouts.card(eventId).stream().map(Bout::of).toList();
         return new EventDetail(e.getId(), e.getName(), e.getDescription(), e.getEventDate(),
                 VenueInfo.of(s.getVenue()), s.getSalesStatus(), s.getSalesStart(), s.getSalesEnd(),
