@@ -249,8 +249,15 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* ---------- Sesión ---------- */
-.nav-user { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
-.nav-user-name { display: flex; flex-direction: column; line-height: 1.1; font-weight: 600; font-size: .95rem; }
+.nav-links { margin-left: auto; }
+.nav-account { display: flex; align-items: center; gap: 8px; }
+.nav-user-name {
+  display: flex; flex-direction: column; line-height: 1.1; font-weight: 600; font-size: .95rem;
+  padding: 4px 10px; border-radius: var(--radius-sm); color: #fff; text-decoration: none;
+}
+.nav-user-name:hover { background: rgb(255 255 255 / 8%); }
+.nav-user-name.active { background: var(--gold-500); color: var(--navy-900); }
+.nav-user-name.active small { color: var(--navy-800); }
 .nav-user-name small { color: var(--gold-500); font-weight: 500; font-size: .75rem; }
 .nav-logout {
   min-height: 36px; padding: 0 12px; border-radius: var(--radius-sm); cursor: pointer;
@@ -301,6 +308,12 @@ img, svg { display: block; max-width: 100%; }
 
 @media (max-width: 600px) {
   .hide-sm { display: none; }
+  /* Barra en teléfono: marca y cuenta arriba; enlaces en una fila desplazable abajo */
+  .navbar-inner { flex-wrap: wrap; gap: 4px 12px; padding: 8px 16px; min-height: 0; }
+  .nav-account { margin-left: auto; }
+  .nav-links { order: 3; width: 100%; margin: 0 -4px; overflow-x: auto; scrollbar-width: none; }
+  .nav-links a { white-space: nowrap; padding: 6px 10px; }
+  .nav-logout { min-height: 34px; }
   .form-row, .checklist { grid-template-columns: 1fr; }
   .auth-card { padding: 20px; }
 }
@@ -322,6 +335,97 @@ img, svg { display: block; max-width: 100%; }
 .profile-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .profile-grid h2 { font-size: 1.2rem; }
 .field input:disabled { opacity: .75; cursor: not-allowed; }
-.nav-links .nav-user-name { display: flex; padding: 4px 10px; color: #fff; }
-.nav-links .nav-user-name.active { color: var(--navy-900); }
-.nav-links .nav-user-name.active small { color: var(--navy-800); }
+
+/* ---------- Catálogos y tablas ---------- */
+.section-title { font-size: 1.15rem; margin: 8px 0 12px; }
+.card-link { text-decoration: none; transition: border-color .15s, transform .15s; }
+.card-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.tabs { display: flex; gap: 4px; margin-bottom: -1px; overflow-x: auto; }
+.tab {
+  padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+  color: var(--text-muted); background: transparent;
+  border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.tab[aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--border); }
+.tabs + .card { border-top-left-radius: 0; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.toolbar .field { margin: 0; }
+.toolbar-search { flex: 1 1 220px; }
+.toolbar-filter { flex: 0 0 150px; }
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table th { font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table tr.inactive td:not(:nth-last-child(-n+2)) { opacity: .55; }
+.table code { font-size: .85rem; background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
+.actions-col { text-align: right; white-space: nowrap; }
+
+.btn-link {
+  background: none; border: 0; padding: 6px 8px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--text); text-decoration: underline; text-underline-offset: 3px; border-radius: 4px;
+}
+.btn-link.danger { color: var(--danger); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
+
+.switch {
+  position: relative; width: 44px; height: 26px; border-radius: 999px; cursor: pointer; flex: none;
+  background: var(--border); border: 0; padding: 0; transition: background .15s;
+}
+.switch span {
+  position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 25%); transition: transform .15s;
+}
+.switch.on { background: var(--success); }
+.switch.on span { transform: translateX(18px); }
+.switch:disabled { opacity: .5; cursor: wait; }
+
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.pagination-info { color: var(--text-muted); font-size: .9rem; margin: 12px 0 0; }
+.pagination .pagination-info { margin: 0; }
+
+/* Modal */
+.modal {
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  padding: 0; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+}
+.modal-sm { width: min(420px, calc(100vw - 32px)); }
+.modal::backdrop { background: rgb(9 15 34 / 60%); }
+.modal-body { padding: 20px 24px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.modal-header h2 { font-size: 1.25rem; margin: 0; }
+.modal-close {
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  font-size: 1.5rem; line-height: 1; color: var(--text-muted); background: transparent;
+}
+.modal-close:hover { background: var(--surface-2); color: var(--text); }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.form-grid { display: grid; gap: 0 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid .span-2 { grid-column: span 2; }
+.field textarea { resize: vertical; }
+
+@media (max-width: 900px) {
+  .hide-md { display: none; }
+}
+
+/* Tabla como tarjetas en teléfono */
+@media (max-width: 640px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; padding: 4px 0; }
+  .table td { border: 0; padding: 6px 12px; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  .table td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-align: left; }
+  .table td.num { text-align: right; }
+  .table td.actions-col { justify-content: flex-end; }
+  .table td.actions-col::before { content: none; }
+  .table .hide-md { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .span-2 { grid-column: auto; }
+  .toolbar .btn { width: 100%; }
+  .toolbar-filter { flex: 1 1 120px; }
+}
