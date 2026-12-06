@@ -79,11 +79,11 @@ public class HoldService {
         return holds.expireOld(LocalDateTime.now(clock), HoldStatus.ACTIVE, HoldStatus.EXPIRED);
     }
 
-    Hold own(Long userId, Long holdId) {
+    public Hold own(Long userId, Long holdId) {
         return holds.findOwn(holdId, userId).orElseThrow(() -> ApiException.notFound("Apartado no encontrado."));
     }
 
-    void checkOnSale(EventSales sales, LocalDateTime now) {
+    public void checkOnSale(EventSales sales, LocalDateTime now) {
         if (sales.getSalesStatus() != SalesStatus.ON_SALE) {
             throw ApiException.conflict("La venta de este evento no está abierta.");
         }

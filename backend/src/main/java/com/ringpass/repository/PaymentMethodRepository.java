@@ -17,6 +17,10 @@ public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Lo
 
     boolean existsByCodeIgnoreCase(String code);
 
+    java.util.Optional<PaymentMethod> findByCodeAndActiveTrue(String code);
+
+    java.util.List<PaymentMethod> findAllByActiveTrueOrderByName();
+
     boolean existsByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
