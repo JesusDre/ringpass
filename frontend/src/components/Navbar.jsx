@@ -1,13 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/authContext.js'
+import { ROLE_LABEL, ROLE_NAV } from '../auth/roles.js'
 import { useToast } from './toastContext.js'
-
-const ROLE_LABEL = {
-  SUPERADMIN: 'SuperAdmin',
-  ORGANIZER: 'Organizador',
-  STAFF: 'Taquilla',
-  FAN: 'Aficionado',
-}
 
 export default function Navbar() {
   const { user, status, logout } = useAuth()
@@ -43,6 +37,12 @@ export default function Navbar() {
               </li>
             </>
           )}
+          {status === 'authenticated' &&
+            ROLE_NAV[user.role].map((l) => (
+              <li key={l.to}>
+                <NavLink to={l.to}>{l.label}</NavLink>
+              </li>
+            ))}
           {status === 'authenticated' && (
             <li className="nav-user">
               <NavLink to="/perfil" className="nav-user-name" aria-label={`Mi perfil: ${user.fullName}`}>
