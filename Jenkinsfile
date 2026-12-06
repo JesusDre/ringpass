@@ -108,10 +108,12 @@ pipeline {
             }
         }
 
+        // --force-recreate: cada despliegue usa la imagen recién construida (si no, Compose puede dejar el contenedor
+        // anterior corriendo con una imagen sin etiqueta).
         stage('Despliegue') {
             steps {
                 withCredentials([file(credentialsId: env.ENV_CREDENTIAL, variable: 'ENV_FILE')]) {
-                    sh 'docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" up -d --remove-orphans'
+                    sh 'docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" up -d --force-recreate --remove-orphans'
                 }
             }
         }
