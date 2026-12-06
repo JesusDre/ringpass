@@ -47,6 +47,27 @@ public final class AuthDtos {
             @NotBlank(message = "Escribe tu correo") String email,
             @NotBlank(message = "Escribe tu contraseña") String password) {}
 
+    public record ProfileRequest(
+            @NotBlank(message = "Escribe tu nombre")
+            @Size(min = 2, max = 80, message = "El nombre debe tener entre 2 y 80 caracteres")
+            @Pattern(regexp = NAME_REGEX, message = "El nombre solo puede llevar letras")
+            String firstName,
+
+            @NotBlank(message = "Escribe tus apellidos")
+            @Size(min = 2, max = 100, message = "Los apellidos deben tener entre 2 y 100 caracteres")
+            @Pattern(regexp = NAME_REGEX, message = "Los apellidos solo pueden llevar letras")
+            String lastName,
+
+            @NotBlank(message = "Escribe tu teléfono")
+            @Pattern(regexp = "^\\d{10}$", message = "El teléfono debe tener 10 dígitos")
+            String phone) {}
+
+    public record PasswordChangeRequest(
+            @NotBlank(message = "Escribe tu contraseña actual") String currentPassword,
+            @NotBlank(message = "Escribe la nueva contraseña")
+            @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE)
+            String newPassword) {}
+
     public record UserDto(Long id, String email, String firstName, String lastName, String fullName,
                           String phone, Role role) {
         public static UserDto of(User u) {

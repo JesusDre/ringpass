@@ -45,10 +45,10 @@ export default function Navbar() {
           )}
           {status === 'authenticated' && (
             <li className="nav-user">
-              <span className="nav-user-name">
+              <NavLink to="/perfil" className="nav-user-name" aria-label={`Mi perfil: ${user.fullName}`}>
                 {user.firstName}
                 <small>{ROLE_LABEL[user.role]}</small>
-              </span>
+              </NavLink>
               <button type="button" className="nav-logout" onClick={onLogout}>
                 Salir
               </button>
