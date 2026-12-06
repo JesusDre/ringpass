@@ -54,9 +54,15 @@ export default function OrganizerHome() {
                   <p className="event-sales">
                     <span className={`badge ${st.className}`}>{st.label}</span>
                     {ev.sales.status === 'CANCELLED' && ' La venta se suspendió porque el evento se canceló en RingMatch.'}
-                    {ev.sales.status === 'DRAFT' && ' Pronto podrás definir zonas, precios y la ventana de venta.'}
                   </p>
                 </div>
+                {ev.sales.status !== 'CANCELLED' && (
+                  <div className="event-actions">
+                    <Link to={`/organizador/eventos/${ev.eventId}`} className={`btn ${ev.sales.status === 'DRAFT' ? 'btn-accent' : 'btn-ghost'}`}>
+                      {ev.sales.status === 'DRAFT' ? 'Configurar venta' : 'Administrar'}
+                    </Link>
+                  </div>
+                )}
               </li>
             )
           })}
