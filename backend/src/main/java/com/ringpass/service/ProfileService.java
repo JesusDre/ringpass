@@ -57,6 +57,7 @@ public class ProfileService {
         }
         u.setPasswordHash(encoder.encode(r.newPassword()));
         u.setTokenVersion(u.getTokenVersion() + 1);
+        u.setMustChangePassword(false);
         users.saveAndFlush(u);
 
         JwtService.Token t = jwt.issue(u);

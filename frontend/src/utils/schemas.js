@@ -68,3 +68,11 @@ export const passwordChangeSchema = z
     path: ['newPassword'],
     message: 'La nueva contraseña debe ser distinta a la actual',
   })
+
+/** Alta de organizador o taquillero (la contraseña la genera el sistema). */
+export const accountSchema = z.object({
+  firstName,
+  lastName,
+  email: z.string().trim().min(1, 'Escribe el correo').email('Escribe un correo válido').max(120),
+  phone,
+})

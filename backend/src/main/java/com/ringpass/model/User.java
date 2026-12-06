@@ -42,6 +42,15 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** Solo taquilleros (STAFF): el organizador que los creó y administra. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organizer_id")
+    private User organizer;
+
+    /** Cuenta creada con contraseña temporal: debe cambiarla al entrar. */
+    @Column(nullable = false)
+    private boolean mustChangePassword = false;
+
     /** Se incrementa al cambiar la contraseña: los tokens con otra versión dejan de servir. */
     @Column(nullable = false)
     private int tokenVersion = 0;

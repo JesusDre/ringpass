@@ -69,10 +69,10 @@ public final class AuthDtos {
             String newPassword) {}
 
     public record UserDto(Long id, String email, String firstName, String lastName, String fullName,
-                          String phone, Role role) {
+                          String phone, Role role, boolean mustChangePassword) {
         public static UserDto of(User u) {
             return new UserDto(u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(), u.getFullName(),
-                    u.getPhone(), u.getRole());
+                    u.getPhone(), u.getRole(), u.isMustChangePassword());
         }
     }
 

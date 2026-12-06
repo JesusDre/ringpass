@@ -5,12 +5,14 @@ import Layout from './components/Layout.jsx'
 import AdminHome from './pages/admin/AdminHome.jsx'
 import Catalogs from './pages/admin/Catalogs.jsx'
 import Fees from './pages/admin/Fees.jsx'
+import Users from './pages/admin/Users.jsx'
 import Events from './pages/Events.jsx'
 import MyTickets from './pages/fan/MyTickets.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 import OrganizerHome from './pages/organizer/OrganizerHome.jsx'
+import Staff from './pages/organizer/Staff.jsx'
 import Profile from './pages/Profile.jsx'
 import Register from './pages/Register.jsx'
 import StaffHome from './pages/staff/StaffHome.jsx'
@@ -35,9 +37,11 @@ export default function App() {
           <Route path="admin" element={<AdminHome />} />
           <Route path="admin/catalogos" element={<Catalogs />} />
           <Route path="admin/cargos" element={<Fees />} />
+          <Route path="admin/usuarios" element={<Users />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
           <Route path="organizador" element={<OrganizerHome />} />
+          <Route path="organizador/taquilleros" element={<Staff />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.STAFF]} />}>
           <Route path="taquilla" element={<StaffHome />} />
