@@ -601,3 +601,33 @@ img, svg { display: block; max-width: 100%; }
 .order h2 { font-size: 1.15rem; margin: 0 0 2px; }
 .order p { margin: 0 0 4px; }
 .order p.muted:first-letter { text-transform: uppercase; }
+
+/* ---------- Boletos ---------- */
+.ticket-grid { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.ticket-mini {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; text-decoration: none;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: .85rem; font-weight: 600;
+}
+.ticket-mini:hover { border-color: var(--accent); }
+.ticket-mini.off img { opacity: .35; }
+.qr { display: block; background: #fff; border-radius: 6px; }
+.qr-placeholder { background: var(--surface-2); border-radius: 6px; }
+.ticket-view { display: grid; justify-items: center; gap: 16px; }
+.ticket-view .breadcrumb { justify-self: start; }
+.ticket-card {
+  width: min(420px, 100%); background: #fff; color: #111; border-radius: 20px; padding: 24px; text-align: center;
+  box-shadow: var(--shadow); border-top: 8px solid var(--gold-500);
+}
+.ticket-card header { display: flex; align-items: center; gap: 8px; font-weight: 800; margin-bottom: 12px; }
+.ticket-card header .badge { margin-left: auto; }
+.ticket-card h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.ticket-when { color: #8a5a00; font-weight: 700; margin-bottom: 8px; }
+.ticket-when:first-letter { text-transform: uppercase; }
+.ticket-muted { color: #555; }
+.ticket-qr { display: flex; justify-content: center; margin: 16px 0; }
+.ticket-zone { font-size: 1.1rem; }
+@media print {
+  .navbar, .footer, .skip-link, .no-print, .toasts { display: none !important; }
+  body { background: #fff; }
+  .ticket-card { box-shadow: none; border: 1px solid #ccc; }
+}

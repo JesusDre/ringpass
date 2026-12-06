@@ -5,7 +5,9 @@ import com.ringpass.dto.OrderDtos.OrderDto;
 import com.ringpass.dto.OrderDtos.PaymentMethodOption;
 import com.ringpass.security.CurrentUser;
 import com.ringpass.security.Roles;
+import com.ringpass.dto.TicketDtos.TicketDto;
 import com.ringpass.service.CheckoutService;
+import com.ringpass.service.TicketService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderController {
     private final CheckoutService checkout;
+    private final TicketService tickets;
 
     @GetMapping("/payment-methods")
     public List<PaymentMethodOption> methods() { return checkout.methods(); }
@@ -29,6 +32,9 @@ public class OrderController {
     public OrderDto pay(@PathVariable Long holdId, @Valid @RequestBody CheckoutRequest r) {
         return checkout.checkout(CurrentUser.get().id(), holdId, r);
     }
+
+    @GetMapping("/tickets/mine")
+    public List<TicketDto> myTickets() { return tickets.mine(CurrentUser.get().id()); }
 
     @GetMapping("/orders/mine")
     public List<OrderDto> mine() { return checkout.mine(CurrentUser.get().id()); }
