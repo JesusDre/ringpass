@@ -37,4 +37,7 @@ public interface HoldRepository extends JpaRepository<Hold, Long> {
     @Modifying
     @Query("update Hold h set h.status = :expired where h.status = :active and h.expiresAt <= :now")
     int expireOld(@Param("now") LocalDateTime now, @Param("active") HoldStatus active, @Param("expired") HoldStatus expired);
+
+    @Query("select h from Hold h where h.status = 'ACTIVE' and h.zone.eventSales.id = :salesId")
+    List<Hold> activeForSales(@Param("salesId") Long salesId);
 }
