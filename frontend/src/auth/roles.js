@@ -23,7 +23,10 @@ export const ROLE_HOME = {
 
 /** Enlaces de la barra según el rol (además de "Eventos", que es público). */
 export const ROLE_NAV = {
-  SUPERADMIN: [{ to: '/admin', label: 'Panel' }],
+  SUPERADMIN: [
+    { to: '/admin', label: 'Panel', end: true },
+    { to: '/admin/catalogos', label: 'Catálogos' },
+  ],
   ORGANIZER: [{ to: '/organizador', label: 'Mis eventos' }],
   STAFF: [{ to: '/taquilla', label: 'Taquilla' }],
   FAN: [{ to: '/mis-boletos', label: 'Mis boletos' }],

@@ -1,6 +1,27 @@
-import EmptyState from '../../components/EmptyState.jsx'
+import { Link } from 'react-router-dom'
 
-/** Panel de administración. Su contenido llega en el issue #10–#12 y #23. */
+const SECTIONS = [
+  {
+    to: '/admin/catalogos?tab=recintos',
+    icon: '🏟️',
+    title: 'Recintos',
+    text: 'Lugares donde se realizan las funciones y su aforo.',
+  },
+  {
+    to: '/admin/catalogos?tab=zonas',
+    icon: '🎫',
+    title: 'Tipos de zona',
+    text: 'Ring side, Preferente, General y el orden en que se muestran.',
+  },
+  {
+    to: '/admin/catalogos?tab=pagos',
+    icon: '💳',
+    title: 'Métodos de pago',
+    text: 'Formas de pago habilitadas para boletos y donaciones.',
+  },
+]
+
+/** Panel del SuperAdmin. Los indicadores de ventas y donaciones llegan en el issue #23. */
 export default function AdminHome() {
   return (
     <>
@@ -8,10 +29,15 @@ export default function AdminHome() {
         <h1>Panel de administración</h1>
         <p>Catálogos, usuarios, eventos y donaciones.</p>
       </header>
-      <div className="card">
-        <EmptyState icon="🛠️" title="Aún no hay datos que mostrar">
-          Aquí verás las ventas, las donaciones y los saldos por liquidar.
-        </EmptyState>
+      <h2 className="section-title">Catálogos</h2>
+      <div className="grid-3">
+        {SECTIONS.map((s) => (
+          <Link key={s.to} to={s.to} className="card card-link feature">
+            <div className="feature-icon" aria-hidden="true">{s.icon}</div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </Link>
+        ))}
       </div>
     </>
   )

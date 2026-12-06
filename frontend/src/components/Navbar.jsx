@@ -23,38 +23,42 @@ export default function Navbar() {
             Ring<span>Pass</span>
           </span>
         </Link>
+
         <ul className="nav-links">
           <li>
             <NavLink to="/eventos">Eventos</NavLink>
           </li>
+          {status === 'authenticated' &&
+            ROLE_NAV[user.role].map((l) => (
+              <li key={l.to}>
+                <NavLink to={l.to} end={l.end}>
+                  {l.label}
+                </NavLink>
+              </li>
+            ))}
           {status === 'guest' && (
             <>
               <li>
                 <NavLink to="/login">Entrar</NavLink>
               </li>
-              <li className="hide-sm">
+              <li>
                 <NavLink to="/registro">Crear cuenta</NavLink>
               </li>
             </>
           )}
-          {status === 'authenticated' &&
-            ROLE_NAV[user.role].map((l) => (
-              <li key={l.to}>
-                <NavLink to={l.to}>{l.label}</NavLink>
-              </li>
-            ))}
-          {status === 'authenticated' && (
-            <li className="nav-user">
-              <NavLink to="/perfil" className="nav-user-name" aria-label={`Mi perfil: ${user.fullName}`}>
-                {user.firstName}
-                <small>{ROLE_LABEL[user.role]}</small>
-              </NavLink>
-              <button type="button" className="nav-logout" onClick={onLogout}>
-                Salir
-              </button>
-            </li>
-          )}
         </ul>
+
+        {status === 'authenticated' && (
+          <div className="nav-account">
+            <NavLink to="/perfil" className="nav-user-name" aria-label={`Mi perfil: ${user.fullName}`}>
+              {user.firstName}
+              <small>{ROLE_LABEL[user.role]}</small>
+            </NavLink>
+            <button type="button" className="nav-logout" onClick={onLogout}>
+              Salir
+            </button>
+          </div>
+        )}
       </nav>
     </header>
   )
