@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
+import OfflineBanner from './OfflineBanner.jsx'
 
 export default function Layout() {
   return (
@@ -8,6 +9,7 @@ export default function Layout() {
         Saltar al contenido
       </a>
       <Navbar />
+      <OfflineBanner />
       <main id="contenido" className="app-main" tabIndex={-1}>
         <div className="container">
           <Outlet />

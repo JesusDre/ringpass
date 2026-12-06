@@ -6,6 +6,7 @@ import ErrorState from '../../components/ErrorState.jsx'
 import QrScanner from '../../components/QrScanner.jsx'
 import Spinner from '../../components/Spinner.jsx'
 import useAsync from '../../hooks/useAsync.js'
+import useOnline from '../../hooks/useOnline.js'
 import { formatLongDate, formatTime } from '../../utils/format.js'
 
 const RESULT = {
@@ -19,6 +20,7 @@ function Scanner({ event, onBack }) {
   const [manual, setManual] = useState('')
   const [busy, setBusy] = useState(false)
   const [count, setCount] = useState(event.used)
+  const online = useOnline()
   const last = useRef({ code: null, at: 0 })
 
   const check = async (code) => {
@@ -60,7 +62,7 @@ function Scanner({ event, onBack }) {
         )}
       </div>
       <section className="card">
-        <QrScanner onCode={check} paused={busy} />
+        <QrScanner onCode={check} paused={busy || !online} />
       </section>
       <section className="card">
         <form onSubmit={(e) => { e.preventDefault(); last.current = { code: null, at: 0 }; check(manual); setManual('') }}>
@@ -68,7 +70,7 @@ function Scanner({ event, onBack }) {
             <label htmlFor="manual">Captura manual o lector USB</label>
             <input id="manual" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="RP1.…" autoComplete="off" />
           </div>
-          <button type="submit" className="btn btn-primary" disabled={busy || !manual.trim()}>Validar</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || !manual.trim() || !online}>Validar</button>
         </form>
       </section>
     </div>
