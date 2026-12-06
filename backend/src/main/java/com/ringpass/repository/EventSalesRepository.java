@@ -63,4 +63,11 @@ public interface EventSalesRepository extends JpaRepository<EventSales, Long> {
             order by v.state
             """)
     List<String> catalogStates(@Param("statuses") Collection<SalesStatus> statuses, @Param("from") LocalDateTime from);
+
+    /** Eventos donde el taquillero está asignado. */
+    @Query("select s from EventSales s join s.staff u join fetch s.venue where u.id = :staffId")
+    List<EventSales> findAssignedToStaff(@Param("staffId") Long staffId);
+
+    @Query("select count(s) > 0 from EventSales s join s.staff u where s.id = :salesId and u.id = :staffId")
+    boolean isStaffAssigned(@Param("salesId") Long salesId, @Param("staffId") Long staffId);
 }
