@@ -117,6 +117,14 @@
 		<finalName>ringpass-backend</finalName>
 		<plugins>
 			<plugin>
+				<!-- Las pruebas usan la misma zona horaria que el contenedor (TZ) y Hibernate, aunque la máquina esté en UTC -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-Duser.timezone=America/Mexico_City</argLine>
+				</configuration>
+			</plugin>
+			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
