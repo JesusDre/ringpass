@@ -7,6 +7,7 @@ import Catalogs from './pages/admin/Catalogs.jsx'
 import EventsAdmin from './pages/admin/EventsAdmin.jsx'
 import Fees from './pages/admin/Fees.jsx'
 import Users from './pages/admin/Users.jsx'
+import EventDetail from './pages/EventDetail.jsx'
 import Events from './pages/Events.jsx'
 import MyTickets from './pages/fan/MyTickets.jsx'
 import Landing from './pages/Landing.jsx'
@@ -25,6 +26,7 @@ export default function App() {
         {/* Públicas */}
         <Route index element={<Landing />} />
         <Route path="eventos" element={<Events />} />
+        <Route path="eventos/:eventId" element={<EventDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Register />} />
 
