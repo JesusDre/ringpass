@@ -1,14 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import Spinner from '../components/Spinner.jsx'
+import Forbidden from '../pages/Forbidden.jsx'
 import { useAuth } from './authContext.js'
 
-/** Rutas que piden sesión iniciada. Sin sesión, lleva al login y regresa aquí después. */
-export default function RequireAuth() {
-  const { status } = useAuth()
+/**
+ * Protege rutas. Sin sesión lleva al login (y regresa aquí después).
+ * Con `roles`, solo esos roles pasan; los demás ven la página de "sin permiso".
+ * El backend aplica las mismas reglas: esto solo evita mostrar pantallas inútiles.
+ */
+export default function RequireAuth({ roles }) {
+  const { status, user } = useAuth()
   const location = useLocation()
   if (status === 'loading') return <Spinner label="Verificando tu sesión…" />
   if (status !== 'authenticated') {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
+  if (roles && !roles.includes(user.role)) return <Forbidden />
   return <Outlet />
 }

@@ -1,24 +1,47 @@
 import { Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth.jsx'
+import { ROLES } from './auth/roles.js'
 import Layout from './components/Layout.jsx'
+import AdminHome from './pages/admin/AdminHome.jsx'
 import Events from './pages/Events.jsx'
+import MyTickets from './pages/fan/MyTickets.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
+import OrganizerHome from './pages/organizer/OrganizerHome.jsx'
 import Profile from './pages/Profile.jsx'
 import Register from './pages/Register.jsx'
+import StaffHome from './pages/staff/StaffHome.jsx'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/* Públicas */}
         <Route index element={<Landing />} />
         <Route path="eventos" element={<Events />} />
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Register />} />
+
+        {/* Cualquier rol con sesión */}
         <Route element={<RequireAuth />}>
           <Route path="perfil" element={<Profile />} />
         </Route>
+
+        {/* Por rol */}
+        <Route element={<RequireAuth roles={[ROLES.SUPERADMIN]} />}>
+          <Route path="admin" element={<AdminHome />} />
+        </Route>
+        <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
+          <Route path="organizador" element={<OrganizerHome />} />
+        </Route>
+        <Route element={<RequireAuth roles={[ROLES.STAFF]} />}>
+          <Route path="taquilla" element={<StaffHome />} />
+        </Route>
+        <Route element={<RequireAuth roles={[ROLES.FAN]} />}>
+          <Route path="mis-boletos" element={<MyTickets />} />
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
 import { useAuth } from '../auth/authContext.js'
+import { landingFor } from '../auth/roles.js'
 import AuthShell from '../components/AuthShell.jsx'
 import Field from '../components/Field.jsx'
 import FormAlert from '../components/FormAlert.jsx'
@@ -12,11 +13,11 @@ import { useToast } from '../components/toastContext.js'
 import { loginSchema } from '../utils/schemas.js'
 
 export default function Login() {
-  const { login, status } = useAuth()
+  const { login, status, user } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from ?? '/'
+  const from = location.state?.from
   const [formError, setFormError] = useState('')
   const {
     register,
@@ -24,14 +25,14 @@ export default function Login() {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema), mode: 'onTouched' })
 
-  if (status === 'authenticated') return <Navigate to={from} replace />
+  if (status === 'authenticated') return <Navigate to={landingFor(user, from)} replace />
 
   const onSubmit = async (data) => {
     setFormError('')
     try {
       const user = await login(data)
       toast.success(`¡Hola, ${user.firstName}!`)
-      navigate(from, { replace: true })
+      navigate(landingFor(user, from), { replace: true })
     } catch (e) {
       setFormError(errorMessage(e))
     }

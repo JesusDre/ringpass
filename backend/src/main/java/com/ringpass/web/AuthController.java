@@ -5,10 +5,12 @@ import com.ringpass.dto.AuthDtos.LoginRequest;
 import com.ringpass.dto.AuthDtos.RegisterRequest;
 import com.ringpass.dto.AuthDtos.UserDto;
 import com.ringpass.security.CurrentUser;
+import com.ringpass.security.Roles;
 import com.ringpass.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -30,6 +32,7 @@ public class AuthController {
 
     /** Usuario de la sesión actual (el frontend lo pide al recargar la página). */
     @GetMapping("/me")
+    @PreAuthorize(Roles.AUTHENTICATED)
     public UserDto me() {
         return auth.me(CurrentUser.get().id());
     }

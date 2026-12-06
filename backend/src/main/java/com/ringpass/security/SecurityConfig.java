@@ -20,7 +20,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Seguridad sin estado con JWT. Públicos: health check, registro e inicio de sesión.
- * Los permisos por rol en cada endpoint se completan en el issue #9.
+ * Lo demás pide sesión; los prefijos /api/admin, /api/organizer y /api/staff piden además su rol,
+ * y cada controlador declara su rol con @PreAuthorize (ver Roles).
  */
 @Configuration
 @EnableMethodSecurity
@@ -46,6 +47,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
+                        // Prefijos por rol (ver Roles). Cada endpoint además lleva su @PreAuthorize.
+                        .requestMatchers("/api/admin/**").hasRole("SUPERADMIN")
+                        .requestMatchers("/api/organizer/**").hasRole("ORGANIZER")
+                        .requestMatchers("/api/staff/**").hasRole("STAFF")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> write(res, 401, "Unauthorized",

@@ -4,19 +4,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { errorMessage, fieldErrors } from '../api/client.js'
 import { profileApi } from '../api/profile.js'
 import { useAuth } from '../auth/authContext.js'
+import { ROLE_LABEL } from '../auth/roles.js'
 import Field from '../components/Field.jsx'
 import FormAlert from '../components/FormAlert.jsx'
 import PasswordChecklist from '../components/PasswordChecklist.jsx'
 import PasswordField from '../components/PasswordField.jsx'
 import { useToast } from '../components/toastContext.js'
 import { passwordChangeSchema, profileSchema } from '../utils/schemas.js'
-
-const ROLE_LABEL = {
-  SUPERADMIN: 'SuperAdmin',
-  ORGANIZER: 'Organizador',
-  STAFF: 'Taquilla',
-  FAN: 'Aficionado',
-}
 
 /** Aplica al formulario los errores por campo del backend; devuelve true si había alguno. */
 function applyFieldErrors(error, setError) {
