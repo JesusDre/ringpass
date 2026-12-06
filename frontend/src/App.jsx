@@ -4,6 +4,7 @@ import { ROLES } from './auth/roles.js'
 import Layout from './components/Layout.jsx'
 import AdminHome from './pages/admin/AdminHome.jsx'
 import Catalogs from './pages/admin/Catalogs.jsx'
+import Fees from './pages/admin/Fees.jsx'
 import Events from './pages/Events.jsx'
 import MyTickets from './pages/fan/MyTickets.jsx'
 import Landing from './pages/Landing.jsx'
@@ -33,6 +34,7 @@ export default function App() {
         <Route element={<RequireAuth roles={[ROLES.SUPERADMIN]} />}>
           <Route path="admin" element={<AdminHome />} />
           <Route path="admin/catalogos" element={<Catalogs />} />
+          <Route path="admin/cargos" element={<Fees />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
           <Route path="organizador" element={<OrganizerHome />} />

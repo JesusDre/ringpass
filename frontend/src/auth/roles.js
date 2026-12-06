@@ -26,6 +26,7 @@ export const ROLE_NAV = {
   SUPERADMIN: [
     { to: '/admin', label: 'Panel', end: true },
     { to: '/admin/catalogos', label: 'Catálogos' },
+    { to: '/admin/cargos', label: 'Cargos' },
   ],
   ORGANIZER: [{ to: '/organizador', label: 'Mis eventos' }],
   STAFF: [{ to: '/taquilla', label: 'Taquilla' }],

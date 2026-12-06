@@ -76,7 +76,7 @@ export default function CatalogManager({ config }) {
   }
 
   return (
-    <div className="catalog">
+    <div className="catalog" aria-busy={loading}>
       <div className="toolbar">
         <div className="field toolbar-search">
           <label htmlFor={`buscar-${config.key}`} className="sr-only">
@@ -112,7 +112,7 @@ export default function CatalogManager({ config }) {
         </button>
       </div>
 
-      {loading && <Spinner />}
+      {loading && !data && <Spinner />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {data && data.content.length === 0 && (
         <EmptyState icon="🔎" title={query || estado !== 'all' ? 'Sin resultados' : `Aún no hay ${config.plural}`}>
