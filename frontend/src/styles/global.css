@@ -182,6 +182,7 @@ img, svg { display: block; max-width: 100%; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .field label { font-weight: 600; font-size: .95rem; }
 .field input, .field select, .field textarea {
+  width: 100%; min-width: 0;
   min-height: 44px; padding: 10px 12px; font: inherit; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
@@ -267,7 +268,7 @@ img, svg { display: block; max-width: 100%; }
 .auth-footer { text-align: center; margin-top: 16px; color: var(--text-muted); }
 .auth-footer a { color: var(--text); font-weight: 600; }
 
-.form-row { display: grid; gap: 0 12px; grid-template-columns: 1fr 1fr; }
+.form-row { display: grid; gap: 0 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .btn-block { width: 100%; margin-top: 8px; }
 
 .form-alert {
@@ -303,3 +304,24 @@ img, svg { display: block; max-width: 100%; }
   .form-row, .checklist { grid-template-columns: 1fr; }
   .auth-card { padding: 20px; }
 }
+
+/* ---------- Perfil ---------- */
+.muted { color: var(--text-muted); }
+.profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.profile-header h1 { font-size: 1.6rem; margin: 0; }
+.profile-header p { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.avatar {
+  flex: none; width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.4rem; font-weight: 800;
+  background: var(--accent); color: var(--accent-contrast);
+}
+.badge {
+  display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600;
+  background: var(--surface-2); color: var(--text);
+}
+.profile-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.profile-grid h2 { font-size: 1.2rem; }
+.field input:disabled { opacity: .75; cursor: not-allowed; }
+.nav-links .nav-user-name { display: flex; padding: 4px 10px; color: #fff; }
+.nav-links .nav-user-name.active { color: var(--navy-900); }
+.nav-links .nav-user-name.active small { color: var(--navy-800); }

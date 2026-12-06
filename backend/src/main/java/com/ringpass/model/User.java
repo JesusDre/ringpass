@@ -42,6 +42,10 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** Se incrementa al cambiar la contraseña: los tokens con otra versión dejan de servir. */
+    @Column(nullable = false)
+    private int tokenVersion = 0;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

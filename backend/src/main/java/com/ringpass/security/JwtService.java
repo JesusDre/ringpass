@@ -51,6 +51,7 @@ public class JwtService {
                 .subject(String.valueOf(user.getId()))
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().name())
+                .claim("ver", user.getTokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
                 .signWith(key, Jwts.SIG.HS512)
@@ -68,8 +69,9 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
+            Integer ver = c.get("ver", Integer.class);
             return Optional.of(new AuthUser(Long.valueOf(c.getSubject()), c.get("email", String.class),
-                    Role.valueOf(c.get("role", String.class))));
+                    Role.valueOf(c.get("role", String.class)), ver == null ? 0 : ver));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

@@ -73,6 +73,12 @@ export function AuthProvider({ children }) {
 
   const login = useCallback((data) => authApi.login(data).then(start), [start])
   const register = useCallback((data) => authApi.register(data).then(start), [start])
+  /** Tras editar el perfil. */
+  const updateUser = useCallback((u) => {
+    cacheUser(u)
+    setUser(u)
+  }, [])
+
   const logout = useCallback(() => {
     saveToken(null)
     cacheUser(null)
@@ -81,8 +87,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout],
+    // replaceSession: tras cambiar la contraseña el backend entrega un token nuevo
+    () => ({ user, status, login, register, logout, updateUser, replaceSession: start }),
+    [user, status, login, register, logout, updateUser, start],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

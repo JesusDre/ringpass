@@ -40,3 +40,31 @@ export const registerSchema = z
     confirm: z.string().min(1, 'Confirma tu contraseña'),
   })
   .refine((d) => d.password === d.confirm, { path: ['confirm'], message: 'Las contraseñas no coinciden' })
+
+const firstName = z
+  .string()
+  .trim()
+  .min(2, 'El nombre debe tener al menos 2 letras')
+  .max(80, 'El nombre es demasiado largo')
+  .regex(NAME, 'El nombre solo puede llevar letras')
+const lastName = z
+  .string()
+  .trim()
+  .min(2, 'Los apellidos deben tener al menos 2 letras')
+  .max(100, 'Los apellidos son demasiado largos')
+  .regex(NAME, 'Los apellidos solo pueden llevar letras')
+const phone = z.string().trim().regex(/^\d{10}$/, 'El teléfono debe tener 10 dígitos')
+
+export const profileSchema = z.object({ firstName, lastName, phone })
+
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Escribe tu contraseña actual'),
+    newPassword: password,
+    confirm: z.string().min(1, 'Confirma la nueva contraseña'),
+  })
+  .refine((d) => d.newPassword === d.confirm, { path: ['confirm'], message: 'Las contraseñas no coinciden' })
+  .refine((d) => d.newPassword !== d.currentPassword, {
+    path: ['newPassword'],
+    message: 'La nueva contraseña debe ser distinta a la actual',
+  })

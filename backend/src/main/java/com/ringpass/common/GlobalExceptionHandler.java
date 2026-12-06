@@ -21,6 +21,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(FieldException.class)
+    public ResponseEntity<ErrorResponse> field(FieldException ex) {
+        HttpStatus s = ex.getStatus();
+        return ResponseEntity.status(s).body(ErrorResponse.of(s.value(), s.getReasonPhrase(),
+                "Revisa los datos marcados.", Map.of(ex.getField(), ex.getMessage())));
+    }
+
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> api(ApiException ex) {
         return build(ex.getStatus(), ex.getMessage());
