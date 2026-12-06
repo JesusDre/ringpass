@@ -1,19 +1,13 @@
 package com.ringpass.service;
 
 import com.ringpass.common.ApiException;
-import com.ringpass.common.FieldException;
 import com.ringpass.dto.OrderDtos.*;
 import com.ringpass.model.*;
-import com.ringpass.payment.PaymentGateway;
-import com.ringpass.payment.PaymentGateway.Card;
-import com.ringpass.payment.PaymentGateway.ChargeRequest;
-import com.ringpass.payment.PaymentGateway.ChargeResult;
 import com.ringpass.payment.SandboxGateway;
 import com.ringpass.repository.*;
 import com.ringpass.ringmatch.RmEvent;
 import com.ringpass.ringmatch.RmEventRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,14 +30,11 @@ public class CheckoutService {
     private final HoldRepository holds;
     private final EventZoneRepository zones;
     private final OrderRepository orders;
-    private final PaymentRepository payments;
     private final PaymentMethodRepository methods;
-    private final UserRepository users;
     private final RmEventRepository rmEvents;
     private final FeeService fees;
     private final HoldService holdService;
-    private final PaymentGateway gateway;
-    private final PaymentRecorder recorder;
+    private final PaymentService paymentService;
     private final TicketIssuer tickets;
     private final Clock clock;
 
@@ -69,39 +60,14 @@ public class CheckoutService {
         EventSales sales = zone.getEventSales();
         holdService.checkOnSale(sales, now);
 
-        PaymentMethod method = methods.findByCodeAndActiveTrue(r.paymentMethod())
-                .orElseThrow(() -> new FieldException("paymentMethod", "Ese método de pago no está disponible."));
-        Card card = null;
-        if (SandboxGateway.CARD.equals(method.getCode())) {
-            if (r.card() == null) throw new FieldException("card.number", "Escribe los datos de la tarjeta.");
-            card = new Card(r.card().number(), r.card().holder(), Integer.parseInt(r.card().expMonth()),
-                    2000 + Integer.parseInt(r.card().expYear()), r.card().cvv());
-        }
-
         FeeConfig fee = fees.currentConfig();
         BigDecimal subtotal = FeeCalculator.money(zone.getPrice().multiply(BigDecimal.valueOf(hold.getQuantity())));
         BigDecimal serviceFee = FeeCalculator.ticketFee(zone.getPrice(), hold.getQuantity(),
                 fee.getTicketFeePercent(), fee.getTicketFeeFixed());
         BigDecimal total = subtotal.add(serviceFee);
 
-        ChargeResult charge = gateway.charge(new ChargeRequest(method.getCode(), total, card,
-                "RingPass orden de " + hold.getQuantity() + " boletos"));
-        Payment p = new Payment();
-        p.setIdempotencyKey(r.idempotencyKey());
-        p.setUser(users.getReferenceById(userId));
-        p.setMethod(method);
-        p.setAmount(total);
-        p.setLast4(charge.last4());
-        p.setBrand(charge.brand());
-        p.setProviderRef(charge.providerRef());
-        if (!charge.approved()) {
-            p.setStatus("DECLINED");
-            p.setDeclineReason(charge.declineReason());
-            recorder.saveDeclined(p);
-            throw new ApiException(HttpStatus.PAYMENT_REQUIRED, charge.declineReason());
-        }
-        p.setStatus("APPROVED");
-        payments.save(p);
+        Payment p = paymentService.charge(userId, r.paymentMethod(), r.card(), total, r.idempotencyKey(),
+                "RingPass orden de " + hold.getQuantity() + " boletos");
 
         Order o = new Order();
         o.setUser(p.getUser());

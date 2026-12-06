@@ -4,6 +4,7 @@ import { ROLES } from './auth/roles.js'
 import Layout from './components/Layout.jsx'
 import AdminHome from './pages/admin/AdminHome.jsx'
 import Catalogs from './pages/admin/Catalogs.jsx'
+import Donations from './pages/admin/Donations.jsx'
 import EventsAdmin from './pages/admin/EventsAdmin.jsx'
 import Fees from './pages/admin/Fees.jsx'
 import Users from './pages/admin/Users.jsx'
@@ -11,6 +12,7 @@ import EventDetail from './pages/EventDetail.jsx'
 import Events from './pages/Events.jsx'
 import PaymentForm from './components/PaymentForm.jsx'
 import Checkout from './pages/fan/Checkout.jsx'
+import MyDonations from './pages/fan/MyDonations.jsx'
 import MyTickets from './pages/fan/MyTickets.jsx'
 import TicketView from './pages/fan/TicketView.jsx'
 import Landing from './pages/Landing.jsx'
@@ -46,6 +48,7 @@ export default function App() {
           <Route path="admin/cargos" element={<Fees />} />
           <Route path="admin/usuarios" element={<Users />} />
           <Route path="admin/funciones" element={<EventsAdmin />} />
+          <Route path="admin/donaciones" element={<Donations />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
           <Route path="organizador" element={<OrganizerHome />} />
@@ -57,6 +60,7 @@ export default function App() {
         </Route>
         <Route element={<RequireAuth roles={[ROLES.FAN]} />}>
           <Route path="mis-boletos" element={<MyTickets />} />
+          <Route path="mis-donaciones" element={<MyDonations />} />
           <Route path="mis-boletos/:ticketId" element={<TicketView />} />
           <Route path="compra/:holdId" element={<Checkout PaymentForm={PaymentForm} />} />
         </Route>

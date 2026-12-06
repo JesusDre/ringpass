@@ -1,12 +1,15 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { donationApi } from '../api/donations.js'
+import { useAuth } from '../auth/authContext.js'
+import DonateDialog from '../components/DonateDialog.jsx'
 import { eventsApi } from '../api/events.js'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Spinner from '../components/Spinner.jsx'
 import ZonePicker from '../components/ZonePicker.jsx'
 import useAsync from '../hooks/useAsync.js'
-import { formatDateTime, formatLongDate, formatTime } from '../utils/format.js'
+import { formatDateTime, formatLongDate, formatMoney, formatTime } from '../utils/format.js'
 
 function SalesNotice({ event }) {
   // Hora de referencia tomada una vez al montar (no en cada render).
@@ -49,27 +52,31 @@ function Zones({ event, canBuy }) {
   return <ZonePicker event={event} canBuy={canBuy} />
 }
 
-function Corner({ fighter, side }) {
+function Corner({ fighter, side, total, onSupport }) {
   return (
     <div className={`corner corner-${side}`}>
       <span className="corner-label">{side === 'red' ? 'Esquina roja' : 'Esquina azul'}</span>
       <strong>{fighter.name}</strong>
       {fighter.gym && <span className="muted small">{fighter.gym}</span>}
+      {total && <span className="small donated">{formatMoney(total.total)} de {total.donors} {total.donors === 1 ? 'persona' : 'personas'}</span>}
+      {onSupport && (
+        <button type="button" className="btn-link support" onClick={() => onSupport(fighter)}>
+          Apoyar<span className="sr-only"> a {fighter.name}</span>
+        </button>
+      )}
     </div>
   )
 }
 
-function FightCard({ card }) {
+function FightCard({ card, totals, onSupport }) {
   if (card.length === 0) return <p className="muted">La cartelera se anunciará pronto.</p>
   return (
     <ol className="fight-card">
       {card.map((b) => (
         <li key={b.id} className="bout">
-          <Corner fighter={b.red} side="red" />
-          <div className="bout-vs" aria-hidden="true">
-            VS
-          </div>
-          <Corner fighter={b.blue} side="blue" />
+          <Corner fighter={b.red} side="red" total={totals[b.red.id]} onSupport={onSupport} />
+          <div className="bout-vs" aria-hidden="true">VS</div>
+          <Corner fighter={b.blue} side="blue" total={totals[b.blue.id]} onSupport={onSupport} />
           <p className="bout-meta muted small">
             Pelea {b.order}
             {b.category && ` · ${b.category}`} · {b.rounds} {b.rounds === 1 ? 'round' : 'rounds'}
@@ -80,10 +87,32 @@ function FightCard({ card }) {
   )
 }
 
+function Messages({ messages }) {
+  if (!messages.length) return null
+  return (
+    <section className="card" aria-labelledby="apoyos-h">
+      <h2 id="apoyos-h">Mensajes de apoyo</h2>
+      <ul className="messages">
+        {messages.map((m, i) => (
+          <li key={i}>
+            <p>“{m.message}”</p>
+            <span className="muted small">{m.donor} para {m.boxerName} · {formatMoney(m.amount)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function EventDetail() {
   const { eventId } = useParams()
   const [now] = useState(() => Date.now())
   const { data: event, loading, error, reload } = useAsync(() => eventsApi.detail(eventId), eventId)
+  const donations = useAsync(() => donationApi.forEvent(eventId), eventId)
+  const { status, user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [supporting, setSupporting] = useState(null)
 
   if (loading && !event) return <Spinner />
   if (error) {
@@ -108,6 +137,11 @@ export default function EventDetail() {
 
   const opensLater = event.salesStart && new Date(event.salesStart).getTime() > now
   const canBuy = event.salesStatus === 'ON_SALE' && !opensLater
+  const canDonate = event.salesStatus !== 'CANCELLED' && (status !== 'authenticated' || user.role === 'FAN')
+  const totals = Object.fromEntries((donations.data?.fighters ?? []).map((f) => [f.boxerId, f]))
+  const onSupport = canDonate
+    ? (fighter) => (status === 'authenticated' ? setSupporting(fighter) : navigate('/login', { state: { from: location.pathname } }))
+    : null
 
   return (
     <article className="event-detail">
@@ -134,9 +168,23 @@ export default function EventDetail() {
         </section>
         <section className="card" aria-labelledby="cartelera-title">
           <h2 id="cartelera-title">Cartelera</h2>
-          <FightCard card={event.card} />
+          <FightCard card={event.card} totals={totals} onSupport={onSupport} />
         </section>
       </div>
+
+      <Messages messages={donations.data?.messages ?? []} />
+
+      {supporting && (
+        <DonateDialog
+          eventId={event.eventId}
+          fighter={supporting}
+          onClose={() => setSupporting(null)}
+          onDonated={() => {
+            setSupporting(null)
+            donations.reload()
+          }}
+        />
+      )}
 
       {event.description && (
         <section className="card" aria-labelledby="acerca-title">

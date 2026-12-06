@@ -1,20 +1,19 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { errorMessage, fieldErrors } from '../api/client.js'
 import { orderApi } from '../api/purchase.js'
 import useAsync from '../hooks/useAsync.js'
 import { formatMoney } from '../utils/format.js'
 import FormAlert from './FormAlert.jsx'
 import Spinner from './Spinner.jsx'
-import { useToast } from './toastContext.js'
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
 const groups = (v) => v.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ')
 
-/** Pago en la pasarela sandbox (sin cobros reales). La tarjeta no se guarda. */
-export default function PaymentForm({ hold }) {
-  const navigate = useNavigate()
-  const toast = useToast()
+/**
+ * Pago en la pasarela sandbox (sin cobros reales). La tarjeta no se guarda.
+ * onPay(body) recibe { paymentMethod, card?, idempotencyKey } y debe devolver una promesa.
+ */
+export default function PaymentForm({ amount, onPay, children }) {
   const methods = useAsync(() => orderApi.methods())
   const [method, setMethod] = useState('CARD_SANDBOX')
   const [card, setCard] = useState({ number: '', holder: '', exp: '', cvv: '' })
@@ -41,13 +40,12 @@ export default function PaymentForm({ hold }) {
     }
     setPaying(true)
     try {
-      const order = await orderApi.pay(hold.id, body)
-      toast.success(`¡Listo! Compraste ${order.quantity} ${order.quantity === 1 ? 'boleto' : 'boletos'}.`)
-      navigate('/mis-boletos', { replace: true })
+      await onPay(body)
     } catch (err) {
       const f = fieldErrors(err)
       if (Object.keys(f).length) setErrors(Object.fromEntries(Object.entries(f).map(([k, v]) => [k.replace('card.', ''), v])))
-      else setFormError(errorMessage(err))
+      // Errores propios de la pantalla (no del servidor) traen su mensaje listo
+      else setFormError(err.isAxiosError || err.response ? errorMessage(err) : err.message)
     } finally {
       setPaying(false)
     }
@@ -57,6 +55,7 @@ export default function PaymentForm({ hold }) {
   return (
     <form onSubmit={submit} noValidate>
       <FormAlert>{formError}</FormAlert>
+      {children}
       <fieldset className="radio-group">
         <legend>Método de pago</legend>
         {(methods.data ?? []).map((m) => (
@@ -97,7 +96,7 @@ export default function PaymentForm({ hold }) {
         </>
       )}
       <button type="submit" className="btn btn-accent btn-block" disabled={paying}>
-        {paying ? 'Procesando pago…' : `Pagar ${formatMoney(hold.total)}`}
+        {paying ? 'Procesando pago…' : `Pagar ${formatMoney(amount)}`}
       </button>
     </form>
   )
