@@ -1,12 +1,26 @@
 package com.ringpass.service;
 
 import com.ringpass.model.Order;
+import com.ringpass.model.Ticket;
+import com.ringpass.repository.TicketRepository;
+import com.ringpass.security.QrSigner;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** Emite los boletos de una orden pagada (con su QR firmado en #18). */
+/** Emite un boleto por lugar de una orden pagada (RF-25). */
 @Component
+@RequiredArgsConstructor
 public class TicketIssuer {
+    private final TicketRepository tickets;
+
     public void issue(Order order) {
-        // Se implementa en #18 (boletos con QR firmado).
+        for (int i = 1; i <= order.getQuantity(); i++) {
+            Ticket t = new Ticket();
+            t.setOrder(order);
+            t.setZone(order.getZone());
+            t.setSeq(i);
+            t.setCode(QrSigner.newCode());
+            tickets.save(t);
+        }
     }
 }

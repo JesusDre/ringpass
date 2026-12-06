@@ -12,3 +12,7 @@ export const orderApi = {
   pay: (holdId, data) => api.post(`/holds/${holdId}/checkout`, data).then((r) => r.data),
   mine: () => api.get('/orders/mine').then((r) => r.data),
 }
+
+export const ticketApi = {
+  mine: () => api.get('/tickets/mine').then((r) => r.data),
+}
