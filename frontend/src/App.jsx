@@ -4,6 +4,7 @@ import { ROLES } from './auth/roles.js'
 import Layout from './components/Layout.jsx'
 import AdminHome from './pages/admin/AdminHome.jsx'
 import Catalogs from './pages/admin/Catalogs.jsx'
+import EventsAdmin from './pages/admin/EventsAdmin.jsx'
 import Fees from './pages/admin/Fees.jsx'
 import Users from './pages/admin/Users.jsx'
 import Events from './pages/Events.jsx'
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="admin/catalogos" element={<Catalogs />} />
           <Route path="admin/cargos" element={<Fees />} />
           <Route path="admin/usuarios" element={<Users />} />
+          <Route path="admin/funciones" element={<EventsAdmin />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
           <Route path="organizador" element={<OrganizerHome />} />

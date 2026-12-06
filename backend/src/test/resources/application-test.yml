@@ -5,8 +5,12 @@ spring:
     password:
   flyway:
     baseline-on-migrate: false
+    # En pruebas se agregan tablas rm_* que simulan las vistas de RingMatch.
+    locations: classpath:db/migration,classpath:db/test-migration
 
 ringpass:
+  jobs:
+    enabled: false
   jwt:
     secret: clave-de-pruebas-solo-para-h2-clave-de-pruebas-solo-para-h2-1234567890
   qr:
