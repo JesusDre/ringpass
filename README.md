@@ -73,6 +73,74 @@ cd backend && ./mvnw test
 cd frontend && npm run lint && npm run build
 ```
 
+## Despliegue en el EC2 (Jenkins)
+
+Requisitos en el servidor (ver README de ring-match):
+
+- Plataforma compartida levantada (`infra/plataforma`): `plataforma-nginx`, `plataforma-certbot` y `plataforma-mysql`, redes `plataforma-web` y `plataforma-db`.
+- Jenkins en el host (puerto 8080) con Java 21, el usuario `jenkins` en el grupo `docker` y los plugins *Pipeline*, *Git*, *GitHub*, *Credentials Binding*, *JUnit* y *Timestamper*.
+- **RingMatch desplegado en el mismo ambiente** antes que RingPass (sus tablas son el origen de las vistas `rm_*`).
+
+### 1. Credenciales (Manage Jenkins → Credentials)
+
+| ID | Tipo | Contenido |
+|---|---|---|
+| `github-token` | Username with password | Usuario de GitHub + token personal (la misma que usa RingMatch) |
+| `ringpass-test-env` | Secret file | `.env` de test (ver tabla abajo) |
+| `ringpass-prod-env` | Secret file | `.env` de prod |
+
+Parte de `.env.example` y cambia:
+
+| Variable | test | prod |
+|---|---|---|
+| `APP_ENV` | `test` | `prod` |
+| `DB_NAME` / `DB_USER` | `ringpass_test` | `ringpass_prod` |
+| `DB_PASSWORD` | `openssl rand -hex 16` | otra distinta |
+| `RINGMATCH_DB` | `ringmatch_test` | `ringmatch_prod` |
+| `JWT_SECRET` / `QR_SECRET` | `openssl rand -base64 48` | otras distintas |
+| `ADMIN_PASSWORD` | contraseña segura | otra distinta |
+| `SEED_DEMO` | `true` o `false` | `false` |
+
+Borra `WEB_HOST_PORT`: solo se usa en local.
+
+### 2. Jobs (New Item → Pipeline)
+
+| Job | Rama | Secret file | URL |
+|---|---|---|---|
+| `ringpass-test` | `*/test` | `ringpass-test-env` | https://ringpass-test.duckdns.org |
+| `ringpass-prod` | `*/prod` | `ringpass-prod-env` | https://ringpass.duckdns.org |
+
+En cada job:
+
+- *Build Triggers*: **GitHub hook trigger for GITScm polling**.
+- *Pipeline*: **Pipeline script from SCM** → Git → `https://github.com/JesusDre/ringpass.git`, credencial `github-token`, rama según la tabla, *Script Path* `Jenkinsfile`.
+
+### 3. Webhook de GitHub
+
+En el repositorio: Settings → Webhooks → Add webhook → `http://<IP-EC2>:8080/github-webhook/`, tipo `application/json`, evento *Just the push event*.
+
+Con esto, un merge a `test` solo despliega test y uno a `prod` solo despliega prod.
+
+### Etapas del pipeline
+
+1. **Checkout**: detecta el ambiente por la rama (o por el nombre del job).
+2. **Pruebas backend**: `./mvnw test` y publica los reportes JUnit.
+3. **Lint frontend**: `npm ci && npm run lint` dentro de un contenedor `node:22-alpine`.
+4. **Plataforma compartida**: verifica redes y que `plataforma-mysql` esté sano.
+5. **Base de datos**: crea la base y el usuario con `10-bases.sh` de la plataforma y las vistas con `scripts/vistas-ringmatch.sh` (falla con un mensaje claro si RingMatch no está desplegado en ese ambiente).
+6. **Build de imágenes** y **Despliegue**: `docker compose -p ringpass-<ambiente>`.
+7. **Verificación de salud**: backend `UP`, el frontend sirve la app y su Nginx alcanza al backend por `/api/`.
+
+### Dominio HTTPS
+
+En `infra/plataforma/.env` del EC2 agrega a `SITES`:
+
+```
+ringpass.duckdns.org=prod-ringpass-web ringpass-test.duckdns.org=test-ringpass-web
+```
+
+y emite los certificados con `init-ssl.sh` de la plataforma (issue #6).
+
 ## Flujo de ramas
 
 ```
