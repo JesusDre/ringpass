@@ -14,6 +14,8 @@ package com.ringpass.security;
 public final class Roles {
     private Roles() {}
 
+    /** Público, sin sesión (catálogo de eventos). */
+    public static final String PUBLIC = "permitAll()";
     public static final String AUTHENTICATED = "isAuthenticated()";
     public static final String SUPERADMIN = "hasRole('SUPERADMIN')";
     public static final String ORGANIZER = "hasRole('ORGANIZER')";

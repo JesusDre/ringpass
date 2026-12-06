@@ -47,6 +47,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
+                        // Catálogo público de eventos (solo lectura)
+                        .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
                         // Prefijos por rol (ver Roles). Cada endpoint además lleva su @PreAuthorize.
                         .requestMatchers("/api/admin/**").hasRole("SUPERADMIN")
                         .requestMatchers("/api/organizer/**").hasRole("ORGANIZER")

@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom'
+import { eventsApi } from '../api/events.js'
+import PublicEventCard from '../components/PublicEventCard.jsx'
+import useAsync from '../hooks/useAsync.js'
 
 const FEATURES = [
   {
@@ -18,6 +21,24 @@ const FEATURES = [
   },
 ]
 
+function Upcoming() {
+  const { data } = useAsync(() => eventsApi.list({ size: 3 }))
+  if (!data || data.content.length === 0) return null
+  return (
+    <section aria-labelledby="proximas-title" className="upcoming">
+      <div className="section-head">
+        <h2 id="proximas-title">Próximas funciones</h2>
+        <Link to="/eventos">Ver todas →</Link>
+      </div>
+      <ul className="public-events">
+        {data.content.map((ev) => (
+          <PublicEventCard key={ev.eventId} event={ev} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function Landing() {
   return (
     <>
@@ -35,6 +56,8 @@ export default function Landing() {
           </Link>
         </div>
       </section>
+
+      <Upcoming />
 
       <section aria-label="Qué puedes hacer" className="grid-3">
         {FEATURES.map((f) => (
