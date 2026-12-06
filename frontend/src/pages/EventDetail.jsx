@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { donationApi } from '../api/donations.js'
 import { useAuth } from '../auth/authContext.js'
+import useOnline from '../hooks/useOnline.js'
 import DonateDialog from '../components/DonateDialog.jsx'
 import { eventsApi } from '../api/events.js'
 import EmptyState from '../components/EmptyState.jsx'
@@ -113,6 +114,7 @@ export default function EventDetail() {
   const navigate = useNavigate()
   const location = useLocation()
   const [supporting, setSupporting] = useState(null)
+  const online = useOnline()
 
   if (loading && !event) return <Spinner />
   if (error) {
@@ -137,7 +139,7 @@ export default function EventDetail() {
 
   const opensLater = event.salesStart && new Date(event.salesStart).getTime() > now
   const canBuy = event.salesStatus === 'ON_SALE' && !opensLater
-  const canDonate = event.salesStatus !== 'CANCELLED' && (status !== 'authenticated' || user.role === 'FAN')
+  const canDonate = online && event.salesStatus !== 'CANCELLED' && (status !== 'authenticated' || user.role === 'FAN')
   const totals = Object.fromEntries((donations.data?.fighters ?? []).map((f) => [f.boxerId, f]))
   const onSupport = canDonate
     ? (fighter) => (status === 'authenticated' ? setSupporting(fighter) : navigate('/login', { state: { from: location.pathname } }))

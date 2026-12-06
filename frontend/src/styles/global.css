@@ -671,3 +671,10 @@ img, svg { display: block; max-width: 100%; }
 .plain-list { margin: 0; padding-left: 18px; }
 .dashboard { margin-bottom: 24px; }
 .dashboard h3 { font-size: 1.1rem; margin: 0; }
+
+/* ---------- PWA ---------- */
+.offline-banner {
+  position: sticky; top: 64px; z-index: 15; padding: 10px 16px; text-align: center;
+  background: #b7791f; color: #fff; font-size: .95rem;
+}
+@media (max-width: 600px) { .offline-banner { top: 92px; } }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client.js'
 import { orderApi } from '../api/purchase.js'
 import useAsync from '../hooks/useAsync.js'
+import useOnline from '../hooks/useOnline.js'
 import { formatMoney } from '../utils/format.js'
 import FormAlert from './FormAlert.jsx'
 import Spinner from './Spinner.jsx'
@@ -20,6 +21,7 @@ export default function PaymentForm({ amount, onPay, children }) {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [paying, setPaying] = useState(false)
+  const online = useOnline()
 
   const set = (k) => (e) => setCard({ ...card, [k]: k === 'number' ? groups(e.target.value) : e.target.value })
 
@@ -95,7 +97,7 @@ export default function PaymentForm({ amount, onPay, children }) {
           </div>
         </>
       )}
-      <button type="submit" className="btn btn-accent btn-block" disabled={paying}>
+      <button type="submit" className="btn btn-accent btn-block" disabled={paying || !online}>
         {paying ? 'Procesando pago…' : `Pagar ${formatMoney(amount)}`}
       </button>
     </form>

@@ -4,6 +4,7 @@ import { errorMessage } from '../api/client.js'
 import { purchaseApi } from '../api/purchase.js'
 import { useAuth } from '../auth/authContext.js'
 import { formatMoney } from '../utils/format.js'
+import useOnline from '../hooks/useOnline.js'
 import { useToast } from './toastContext.js'
 
 /** Zonas con selector de cantidad y botón de compra (aparta los lugares 10 minutos). */
@@ -14,6 +15,7 @@ export default function ZonePicker({ event, canBuy }) {
   const toast = useToast()
   const [qty, setQty] = useState({})
   const [busy, setBusy] = useState(null)
+  const online = useOnline()
   const isFan = status === 'authenticated' && user.role === 'FAN'
 
   const buy = async (zone) => {
@@ -58,7 +60,7 @@ export default function ZonePicker({ event, canBuy }) {
                     <option key={n} value={n}>{n} {n === 1 ? 'boleto' : 'boletos'}</option>
                   ))}
                 </select>
-                <button type="button" className="btn btn-accent" disabled={busy !== null} onClick={() => buy(z)}>
+                <button type="button" className="btn btn-accent" disabled={busy !== null || !online} onClick={() => buy(z)}>
                   {busy === z.id ? 'Apartando…' : 'Comprar'}
                 </button>
               </div>

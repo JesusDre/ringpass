@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { authApi } from '../api/auth.js'
 import { SESSION_EXPIRED, cacheUser, readCachedUser, readToken, saveToken } from '../api/client.js'
 import { useToast } from '../components/toastContext.js'
+import { clearOfflineData } from '../pwa.js'
 import { AuthContext } from './authContext.js'
 
 const RETRY_MS = 5000
@@ -80,6 +81,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
+    clearOfflineData()
     saveToken(null)
     cacheUser(null)
     setUser(null)
