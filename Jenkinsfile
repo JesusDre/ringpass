@@ -1,11 +1,11 @@
 // Pipeline de RingPass. En Jenkins se crean DOS jobs tipo "Pipeline" que leen este archivo:
-//   ringpass-test  -> rama */test  -> https://ringpass-test.duckdns.org
-//   ringpass-prod  -> rama */prod  -> https://ringpass.duckdns.org
+//   ringpass-test  -> rama */test  -> https://ringpass-int-test.duckdns.org
+//   ringpass-prod  -> rama */prod  -> https://ringpass-int.duckdns.org
 // Requisitos en el servidor:
 //   - la plataforma compartida (infra/plataforma del repositorio ring-match) ya levantada
 //   - RingMatch desplegado en el mismo ambiente (RingPass lee sus eventos por vistas de solo lectura)
 // Credenciales en Jenkins (nada sensible en el repositorio):
-//   github-token         Username with password (usuario + token de GitHub) para clonar
+//   Jenkins              Username with password (usuario + token de GitHub) para clonar
 //   ringpass-test-env    Secret file con el .env de test
 //   ringpass-prod-env    Secret file con el .env de prod
 pipeline {
