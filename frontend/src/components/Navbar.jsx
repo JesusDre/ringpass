@@ -1,6 +1,25 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/authContext.js'
+import { useToast } from './toastContext.js'
+
+const ROLE_LABEL = {
+  SUPERADMIN: 'SuperAdmin',
+  ORGANIZER: 'Organizador',
+  STAFF: 'Taquilla',
+  FAN: 'Aficionado',
+}
 
 export default function Navbar() {
+  const { user, status, logout } = useAuth()
+  const toast = useToast()
+  const navigate = useNavigate()
+
+  const onLogout = () => {
+    logout()
+    toast.info('Cerraste sesión.')
+    navigate('/')
+  }
+
   return (
     <header className="navbar">
       <nav className="container navbar-inner" aria-label="Principal">
@@ -12,13 +31,29 @@ export default function Navbar() {
         </Link>
         <ul className="nav-links">
           <li>
-            <NavLink to="/" end>
-              Inicio
-            </NavLink>
-          </li>
-          <li>
             <NavLink to="/eventos">Eventos</NavLink>
           </li>
+          {status === 'guest' && (
+            <>
+              <li>
+                <NavLink to="/login">Entrar</NavLink>
+              </li>
+              <li className="hide-sm">
+                <NavLink to="/registro">Crear cuenta</NavLink>
+              </li>
+            </>
+          )}
+          {status === 'authenticated' && (
+            <li className="nav-user">
+              <span className="nav-user-name">
+                {user.firstName}
+                <small>{ROLE_LABEL[user.role]}</small>
+              </span>
+              <button type="button" className="nav-logout" onClick={onLogout}>
+                Salir
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
     </header>

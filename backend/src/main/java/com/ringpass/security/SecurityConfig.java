@@ -2,6 +2,8 @@ package com.ringpass.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,18 +12,21 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Base de seguridad sin estado. Por ahora solo el health check es público;
- * el login con JWT y los permisos por rol se agregan en los issues #7 y #9.
+ * Seguridad sin estado con JWT. Públicos: health check, registro e inicio de sesión.
+ * Los permisos por rol en cada endpoint se completan en el issue #9.
  */
 @Configuration
 @EnableMethodSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
+    private final JwtAuthFilter jwtAuthFilter;
 
     /** Evita que Spring cree un usuario en memoria con contraseña generada. */
     @Bean
@@ -40,12 +45,14 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/error").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> write(res, 401, "Unauthorized",
                                 "Debes iniciar sesión para continuar."))
                         .accessDeniedHandler((req, res, ex) -> write(res, 403, "Forbidden",
-                                "No tienes permiso para realizar esta acción.")));
+                                "No tienes permiso para realizar esta acción.")))
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
