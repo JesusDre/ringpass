@@ -29,7 +29,7 @@ RingPass **no publica puertos**: sus contenedores solo usan `expose` y las redes
 
 ## 0. Requisitos (ya los deja listos RingMatch)
 
-- EC2 con Docker, plugin compose, Jenkins (Java 21) y los usuarios `ubuntu` y `jenkins` en el grupo `docker`.
+- EC2 con Docker, plugin compose, Jenkins con el JDK 21 (`openjdk-21-jdk-headless`) y los usuarios `ubuntu` y `jenkins` en el grupo `docker`.
 - Plataforma levantada: `docker ps` muestra `plataforma-nginx`, `plataforma-certbot` y `plataforma-mysql`.
 - **RingMatch desplegado en test y en prod** (jobs `ringmatch-test` y `ringmatch-prod` en verde). RingPass lee sus
   tablas por vistas; si RingMatch no está en ese ambiente, el pipeline de RingPass se detiene con un mensaje claro.
@@ -42,17 +42,17 @@ docker ps --format '{{.Names}}\t{{.Status}}' | grep -E 'plataforma|ringmatch'
 
 ## 1. Dominios en DuckDNS (issue #6)
 
-1. En https://www.duckdns.org crea `ringpass` y `ringpass-test` apuntando a la IP pública del EC2.
+1. En https://www.duckdns.org crea `ringpass-int` y `ringpass-int-test` apuntando a la IP pública del EC2.
 2. Agrégalos a la lista de dominios que actualiza el cron de DuckDNS (`~/.duckdns`):
 
    ```bash
-   DUCKDNS_DOMAINS=ringmatch,ringmatch-test,ringpass,ringpass-test
+   DUCKDNS_DOMAINS=ringmatch,ringmatch-test,ringpass-int,ringpass-int-test
    ```
 
 3. Verifica desde tu computadora que resuelvan a la IP del EC2:
 
    ```bash
-   getent hosts ringpass.duckdns.org ringpass-test.duckdns.org
+   getent hosts ringpass-int.duckdns.org ringpass-int-test.duckdns.org
    ```
 
 ## 2. HTTPS en el Nginx compartido (issue #6)
@@ -68,13 +68,13 @@ nano .env      # en SITES cambia proyecto2 por ringpass (ver abajo)
 `SITES` debe quedar así (una sola línea):
 
 ```
-SITES=ringmatch.duckdns.org=prod-ringmatch-web ringmatch-test.duckdns.org=test-ringmatch-web ringpass.duckdns.org=prod-ringpass-web ringpass-test.duckdns.org=test-ringpass-web
+SITES=ringmatch.duckdns.org=prod-ringmatch-web ringmatch-test.duckdns.org=test-ringmatch-web ringpass-int.duckdns.org=prod-ringpass-web ringpass-int-test.duckdns.org=test-ringpass-web
 ```
 
 Mientras pruebas puedes usar `CERTBOT_STAGING=1` para no topar el límite de Let's Encrypt; para la entrega
 vuelve a `0`, borra `certbot/conf/live/ringpass*` y corre otra vez `./init-ssl.sh`.
 
-> Hasta que RingPass se despliegue, `https://ringpass.duckdns.org` responde 502: Nginx ya tiene el certificado
+> Hasta que RingPass se despliegue, `https://ringpass-int.duckdns.org` responde 502: Nginx ya tiene el certificado
 > pero el contenedor `prod-ringpass-web` aún no existe. Es normal.
 
 ## 3. Credenciales en Jenkins
@@ -83,7 +83,7 @@ vuelve a `0`, borra `certbot/conf/live/ringpass*` y corre otra vez `./init-ssl.s
 
 | ID | Tipo | Contenido |
 |---|---|---|
-| `github-token` | Username with password | Ya existe (la usa RingMatch). El token necesita acceso a `JesusDre/ringpass`. |
+| `Jenkins` | Username with password | Ya existe (la usa RingMatch). El token necesita acceso a `JesusDre/ringpass`. |
 | `ringpass-test-env` | Secret file | `.env` de test (abajo) |
 | `ringpass-prod-env` | Secret file | `.env` de prod (abajo) |
 
@@ -115,14 +115,14 @@ Sube cada archivo como *Secret file* y borra las copias locales. Nunca los subas
 
 | Job | Branch Specifier | URL final |
 |---|---|---|
-| `ringpass-test` | `*/test` | https://ringpass-test.duckdns.org |
-| `ringpass-prod` | `*/prod` | https://ringpass.duckdns.org |
+| `ringpass-test` | `*/test` | https://ringpass-int-test.duckdns.org |
+| `ringpass-prod` | `*/prod` | https://ringpass-int.duckdns.org |
 
 En cada uno:
 
 - *Build Triggers*: **GitHub hook trigger for GITScm polling**.
 - *Pipeline*: **Pipeline script from SCM** → Git → `https://github.com/JesusDre/ringpass.git`,
-  credencial `github-token`, rama según la tabla, *Script Path* `Jenkinsfile`.
+  credencial `Jenkins`, rama según la tabla, *Script Path* `Jenkinsfile`.
 
 Etapas que corre cada job: checkout → pruebas del backend (JUnit) → lint y pruebas del frontend → espera a que el
 MySQL compartido acepte conexiones → crea la base `ringpass_<ambiente>`, su usuario y las vistas `rm_*` →
@@ -143,17 +143,17 @@ main (subida inicial) ─ develop ──PR──► test ──PR──► prod
 ```
 
 1. PR **develop → test** y merge → Jenkins despliega `ringpass-test`.
-2. Prueba en https://ringpass-test.duckdns.org (checklist de abajo).
-3. PR **test → prod** y merge → Jenkins despliega `ringpass-prod` en https://ringpass.duckdns.org.
+2. Prueba en https://ringpass-int-test.duckdns.org (checklist de abajo).
+3. PR **test → prod** y merge → Jenkins despliega `ringpass-prod` en https://ringpass-int.duckdns.org.
 
 ## 7. Checklist después de cada despliegue
 
 ```bash
 # En el EC2
 docker ps --format '{{.Names}}\t{{.Status}}\t{{.Ports}}' | grep ringpass   # sin puertos publicados
-curl -sI https://ringpass-test.duckdns.org | head -1                       # HTTP/2 200
-curl -s  https://ringpass-test.duckdns.org/api/events | head -c 200         # JSON del catálogo
-curl -sI http://ringpass-test.duckdns.org | grep -i location               # redirige a https
+curl -sI https://ringpass-int-test.duckdns.org | head -1                       # HTTP/2 200
+curl -s  https://ringpass-int-test.duckdns.org/api/events | head -c 200         # JSON del catálogo
+curl -sI http://ringpass-int-test.duckdns.org | grep -i location               # redirige a https
 ```
 
 En el navegador:
@@ -181,3 +181,12 @@ Cada despliegue es el commit de la rama. Para volver a la versión anterior en t
 ```bash
 git checkout test && git revert -m 1 <merge-commit> && git push   # Jenkins redepliega
 ```
+
+### Problemas que se encontraron en el primer despliegue
+
+| Síntoma | Solución |
+|---|---|
+| `release version 21 not supported` en "Pruebas backend" | El servidor tenía solo el JRE: `sudo apt install openjdk-21-jdk-headless`. |
+| Los builds quedan "Esperando por un ejecutor" y el nodo dice "espacio en disco muy bajo" | `/tmp` es tmpfs pequeña. Override de systemd con `-Djava.io.tmpdir=/var/lib/jenkins/tmp` y volver a poner el nodo en línea. |
+| Una prueba de fechas falla solo en Jenkins | El servidor corre en UTC; surefire fija `-Duser.timezone=America/Mexico_City` (#28). |
+| El primer build de prod dice `Jenkinsfile not found` | El webhook llegó antes de que GitHub moviera la rama; *Construir ahora* una vez. |
