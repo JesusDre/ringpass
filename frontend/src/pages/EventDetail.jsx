@@ -4,8 +4,9 @@ import { eventsApi } from '../api/events.js'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Spinner from '../components/Spinner.jsx'
+import ZonePicker from '../components/ZonePicker.jsx'
 import useAsync from '../hooks/useAsync.js'
-import { formatDateTime, formatLongDate, formatMoney, formatTime } from '../utils/format.js'
+import { formatDateTime, formatLongDate, formatTime } from '../utils/format.js'
 
 function SalesNotice({ event }) {
   // Hora de referencia tomada una vez al montar (no en cada render).
@@ -41,32 +42,11 @@ function SalesNotice({ event }) {
   return null
 }
 
-function Zones({ event }) {
+function Zones({ event, canBuy }) {
   if (event.zones.length === 0) {
     return <p className="muted">El organizador aún no publica las zonas y precios.</p>
   }
-  return (
-    <ul className="zones">
-      {event.zones.map((z) => (
-        <li key={z.id} className={`zone${z.soldOut ? ' sold-out' : ''}`}>
-          <div>
-            <h3>{z.name}</h3>
-            {z.description && <p className="muted small">{z.description}</p>}
-          </div>
-          <div className="zone-price">
-            <strong>{formatMoney(z.price)}</strong>
-            {z.soldOut ? (
-              <span className="badge badge-danger">Agotado</span>
-            ) : z.lowStock ? (
-              <span className="badge badge-warn">Quedan {z.available}</span>
-            ) : (
-              <span className="muted small">Disponible</span>
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
+  return <ZonePicker event={event} canBuy={canBuy} />
 }
 
 function Corner({ fighter, side }) {
@@ -102,6 +82,7 @@ function FightCard({ card }) {
 
 export default function EventDetail() {
   const { eventId } = useParams()
+  const [now] = useState(() => Date.now())
   const { data: event, loading, error, reload } = useAsync(() => eventsApi.detail(eventId), eventId)
 
   if (loading && !event) return <Spinner />
@@ -125,6 +106,9 @@ export default function EventDetail() {
     )
   }
 
+  const opensLater = event.salesStart && new Date(event.salesStart).getTime() > now
+  const canBuy = event.salesStatus === 'ON_SALE' && !opensLater
+
   return (
     <article className="event-detail">
       <p className="breadcrumb">
@@ -145,7 +129,7 @@ export default function EventDetail() {
       <div className="event-detail-grid">
         <section className="card" aria-labelledby="zonas-title">
           <h2 id="zonas-title">Boletos</h2>
-          <Zones event={event} />
+          <Zones event={event} canBuy={canBuy} />
           <p className="muted small">Máximo {event.maxPerOrder} boletos por compra. Se agrega un cargo por servicio.</p>
         </section>
         <section className="card" aria-labelledby="cartelera-title">

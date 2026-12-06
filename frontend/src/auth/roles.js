@@ -43,6 +43,7 @@ const ROLE_SECTIONS = [
   { prefix: '/organizador', role: 'ORGANIZER' },
   { prefix: '/taquilla', role: 'STAFF' },
   { prefix: '/mis-boletos', role: 'FAN' },
+  { prefix: '/compra', role: 'FAN' },
 ]
 
 /** ¿Este rol puede abrir esta ruta? Las rutas no listadas son de cualquier rol. */
