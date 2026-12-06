@@ -353,7 +353,7 @@ img, svg { display: block; max-width: 100%; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
 .toolbar .field { margin: 0; }
 .toolbar-search { flex: 1 1 220px; }
-.toolbar-filter { flex: 0 0 150px; }
+.toolbar-filter { flex: 0 0 auto; min-width: 150px; }
 
 .table-wrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -452,3 +452,21 @@ img, svg { display: block; max-width: 100%; }
 .badge-info { background: rgb(47 107 255 / 15%); color: var(--focus); }
 @media (prefers-color-scheme: dark) { .badge-success { color: #4ade80; } }
 @media (max-width: 640px) { .form-grid-3 { grid-template-columns: 1fr; } }
+
+/* ---------- Usuarios ---------- */
+.inline-badge { margin-left: 8px; font-size: .75rem; vertical-align: middle; }
+.break { overflow-wrap: anywhere; }
+.btn-sm { min-height: 34px; padding: 0 12px; font-size: .9rem; }
+.credentials { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; margin: 12px 0; }
+.credentials dt { font-weight: 600; color: var(--text-muted); }
+.credentials dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.temp-password {
+  font-size: 1.15rem; letter-spacing: .06em; padding: 6px 10px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px dashed var(--border);
+}
+.warning { padding: 10px 12px; border-radius: var(--radius-sm); background: rgb(245 183 43 / 15%); border: 1px solid rgb(245 183 43 / 45%); }
+.notice {
+  margin-bottom: 16px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: rgb(245 183 43 / 15%); border: 1px solid rgb(245 183 43 / 45%);
+}
+@media (max-width: 640px) { .credentials { grid-template-columns: 1fr; } }

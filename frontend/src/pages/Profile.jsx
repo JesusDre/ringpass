@@ -149,6 +149,12 @@ export default function Profile() {
           </p>
         </div>
       </header>
+      {user.mustChangePassword && (
+        <div className="notice" role="alert">
+          <strong>Cambia tu contraseña temporal.</strong> Tu cuenta se creó con una contraseña temporal; elige una
+          nueva para poder usar el resto de RingPass.
+        </div>
+      )}
       <div className="profile-grid">
         <PersonalData />
         <ChangePassword />

@@ -27,8 +27,12 @@ export const ROLE_NAV = {
     { to: '/admin', label: 'Panel', end: true },
     { to: '/admin/catalogos', label: 'Catálogos' },
     { to: '/admin/cargos', label: 'Cargos' },
+    { to: '/admin/usuarios', label: 'Usuarios' },
   ],
-  ORGANIZER: [{ to: '/organizador', label: 'Mis eventos' }],
+  ORGANIZER: [
+    { to: '/organizador', label: 'Mis eventos', end: true },
+    { to: '/organizador/taquilleros', label: 'Taquilleros' },
+  ],
   STAFF: [{ to: '/taquilla', label: 'Taquilla' }],
   FAN: [{ to: '/mis-boletos', label: 'Mis boletos' }],
 }
@@ -49,5 +53,6 @@ export function canAccess(path, role) {
 
 /** A dónde ir tras iniciar sesión: la página pedida si es de su rol; si no, su inicio. */
 export function landingFor(user, from) {
+  if (user.mustChangePassword) return '/perfil'
   return from && canAccess(from.split('?')[0], user.role) ? from : ROLE_HOME[user.role]
 }
