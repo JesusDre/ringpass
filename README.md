@@ -69,9 +69,23 @@ cd frontend && npm install && npm run dev   # Vite reenvía /api a localhost:808
 ### Pruebas
 
 ```bash
-cd backend && ./mvnw test
-cd frontend && npm run lint && npm run build
+cd backend && ./mvnw test                         # 135 pruebas (H2 en memoria)
+cd frontend && npm run lint && npm test && npm run build
 ```
+
+Jenkins corre ambas en cada push y publica los reportes JUnit del backend.
+
+| Área | Qué se prueba |
+|---|---|
+| Seguridad | Registro, login, bloqueo por intentos, JWT alterado/vencido, cambio de contraseña que cierra otras sesiones, matriz de 27 permisos rol × endpoint y una prueba que falla si algún endpoint no declara su rol |
+| Catálogos y usuarios | CRUD, duplicados, borrado de registros en uso, contraseñas temporales, aislamiento entre organizadores |
+| Eventos | Lectura de RingMatch (tablas `rm_*` simuladas), habilitación de venta, catálogo público con filtros, cancelación automática |
+| Compra | Apartados de 10 min, **30 compras simultáneas sobre 5 lugares → exactamente 5**, pasarela sandbox (Luhn, par/impar, vencida), idempotencia, tarjeta nunca guardada |
+| Boletos y acceso | QR firmado (HMAC) y alterado, uno por lugar, validación Válido / Ya usado / Inválido, taquillero no asignado |
+| Donaciones | Montos, cartelera, anónimos, comisión, saldos y liquidaciones |
+| Reembolsos y reportes | Cancelación con reembolso y boletos cancelados, reportes y CSV (con escape de fórmulas) |
+| Flujo completo | De la habilitación a la liquidación pasando por los 4 roles (`FullFlowTest`) |
+| Frontend | Vista previa de cargos idéntica al backend, permisos por ruta y validaciones de formularios |
 
 ## Despliegue en el EC2 (Jenkins)
 

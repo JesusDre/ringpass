@@ -57,13 +57,13 @@ pipeline {
             }
         }
 
-        stage('Lint frontend') {
+        stage('Lint y pruebas frontend') {
             // Corre en un contenedor de Node para no instalar Node en el servidor.
             steps {
                 sh '''
                     docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
                       -v "$WORKSPACE/frontend:/app" -w /app node:22-alpine \
-                      sh -c "npm ci --no-audit --no-fund && npm run lint"
+                      sh -c "npm ci --no-audit --no-fund && npm run lint && npm test"
                 '''
             }
         }

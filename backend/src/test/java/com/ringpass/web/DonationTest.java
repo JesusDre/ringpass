@@ -109,9 +109,11 @@ class DonationTest {
                 .andExpect(jsonPath("$[?(@.boxerId == " + red + ")].paidOut").value(hasItem(150.0)))
                 .andExpect(jsonPath("$[?(@.boxerId == " + red + ")].pending").value(hasItem(40.0)));
         sc.call(sc.admin, get("/api/admin/payouts"), null).andExpect(jsonPath("$[0].reference").value("SPEI 123"));
-        // Regresa la comisión a 0 % para no afectar otras pruebas
+        // Regresa la comisión a 0 % para no afectar otras pruebas. "Desde ahora" se guarda al segundo y
+        // no puede haber dos configuraciones en el mismo instante: se espera a que cambie el segundo.
+        Thread.sleep(1100);
         sc.call(sc.admin, post("/api/admin/fees"), Map.of("ticketFeePercent", "8", "ticketFeeFixed", "10",
-                "donationFeePercent", "0"));
+                "donationFeePercent", "0")).andExpect(status().isCreated());
     }
 
     @Test
