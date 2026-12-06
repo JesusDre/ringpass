@@ -4,6 +4,8 @@ import com.ringpass.common.PageResponse;
 import com.ringpass.dto.PublicEventDtos.EventCard;
 import com.ringpass.dto.PublicEventDtos.EventDetail;
 import com.ringpass.security.Roles;
+import com.ringpass.dto.DonationDtos.EventDonations;
+import com.ringpass.service.DonationService;
 import com.ringpass.service.PublicEventService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -20,6 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PublicEventsController {
     private final PublicEventService events;
+    private final DonationService donations;
 
     @GetMapping
     public PageResponse<EventCard> catalog(@RequestParam(required = false) String q,
@@ -36,4 +39,8 @@ public class PublicEventsController {
 
     @GetMapping("/{eventId}")
     public EventDetail detail(@PathVariable Long eventId) { return events.detail(eventId); }
+
+    /** Lo recaudado por peleador y los últimos mensajes públicos (RF-34). */
+    @GetMapping("/{eventId}/donations")
+    public EventDonations donations(@PathVariable Long eventId) { return donations.forEvent(eventId); }
 }

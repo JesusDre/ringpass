@@ -27,6 +27,7 @@ export const ROLE_NAV = {
     { to: '/admin', label: 'Panel', end: true },
     { to: '/admin/funciones', label: 'Funciones' },
     { to: '/admin/usuarios', label: 'Usuarios' },
+    { to: '/admin/donaciones', label: 'Donaciones' },
     { to: '/admin/catalogos', label: 'Catálogos' },
   ],
   ORGANIZER: [
@@ -34,7 +35,10 @@ export const ROLE_NAV = {
     { to: '/organizador/taquilleros', label: 'Taquilleros' },
   ],
   STAFF: [{ to: '/taquilla', label: 'Taquilla' }],
-  FAN: [{ to: '/mis-boletos', label: 'Mis boletos' }],
+  FAN: [
+    { to: '/mis-boletos', label: 'Mis boletos' },
+    { to: '/mis-donaciones', label: 'Mis donaciones' },
+  ],
 }
 
 /** Secciones exclusivas de un rol (las mismas que protege App.jsx). */
@@ -44,6 +48,7 @@ const ROLE_SECTIONS = [
   { prefix: '/taquilla', role: 'STAFF' },
   { prefix: '/mis-boletos', role: 'FAN' },
   { prefix: '/compra', role: 'FAN' },
+  { prefix: '/mis-donaciones', role: 'FAN' },
 ]
 
 /** ¿Este rol puede abrir esta ruta? Las rutas no listadas son de cualquier rol. */

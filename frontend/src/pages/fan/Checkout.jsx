@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '../../api/client.js'
-import { purchaseApi } from '../../api/purchase.js'
+import { orderApi, purchaseApi } from '../../api/purchase.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import ErrorState from '../../components/ErrorState.jsx'
 import Spinner from '../../components/Spinner.jsx'
@@ -74,7 +74,14 @@ export default function Checkout({ PaymentForm }) {
           {expired ? (
             <Link to={`/eventos/${hold.eventId}`} className="btn btn-primary">Volver a elegir</Link>
           ) : PaymentForm ? (
-            <PaymentForm hold={hold} />
+            <PaymentForm
+              amount={hold.total}
+              onPay={async (body) => {
+                const order = await orderApi.pay(hold.id, body)
+                toast.success(`¡Listo! Compraste ${order.quantity} ${order.quantity === 1 ? 'boleto' : 'boletos'}.`)
+                navigate('/mis-boletos', { replace: true })
+              }}
+            />
           ) : (
             <p className="muted">El pago en línea estará disponible muy pronto.</p>
           )}
