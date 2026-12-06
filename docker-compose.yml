@@ -23,12 +23,20 @@ services:
       TZ: America/Mexico_City
     expose: ["8080"]
     networks: [internal, db]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
 
   frontend:
     build: ./frontend
     image: ringpass-frontend:${APP_ENV:-local}
     restart: unless-stopped
-    depends_on: [backend]
+    depends_on:
+      backend:
+        condition: service_healthy
     expose: ["80"]
     networks:
       internal:
