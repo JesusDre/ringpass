@@ -1,8 +1,11 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
+import ErrorBoundary from './ErrorBoundary.jsx'
 import Navbar from './Navbar.jsx'
+import RouteFocus from './RouteFocus.jsx'
 import OfflineBanner from './OfflineBanner.jsx'
 
 export default function Layout() {
+  const { pathname } = useLocation()
   return (
     <div className="app">
       <a href="#contenido" className="skip-link">
@@ -10,9 +13,13 @@ export default function Layout() {
       </a>
       <Navbar />
       <OfflineBanner />
+      <RouteFocus />
       <main id="contenido" className="app-main" tabIndex={-1}>
         <div className="container">
-          <Outlet />
+          {/* key: un error en una página no bloquea las demás al navegar */}
+          <ErrorBoundary key={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
       <footer className="footer">

@@ -1,32 +1,37 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth.jsx'
 import { ROLES } from './auth/roles.js'
 import Layout from './components/Layout.jsx'
-import AdminHome from './pages/admin/AdminHome.jsx'
-import Catalogs from './pages/admin/Catalogs.jsx'
-import Donations from './pages/admin/Donations.jsx'
-import EventsAdmin from './pages/admin/EventsAdmin.jsx'
-import Fees from './pages/admin/Fees.jsx'
-import Users from './pages/admin/Users.jsx'
+import Spinner from './components/Spinner.jsx'
 import EventDetail from './pages/EventDetail.jsx'
 import Events from './pages/Events.jsx'
-import PaymentForm from './components/PaymentForm.jsx'
-import Checkout from './pages/fan/Checkout.jsx'
-import MyDonations from './pages/fan/MyDonations.jsx'
-import MyTickets from './pages/fan/MyTickets.jsx'
-import TicketView from './pages/fan/TicketView.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
-import OrganizerHome from './pages/organizer/OrganizerHome.jsx'
-import SalesSetup from './pages/organizer/SalesSetup.jsx'
-import Staff from './pages/organizer/Staff.jsx'
-import Profile from './pages/Profile.jsx'
 import Register from './pages/Register.jsx'
-import StaffHome from './pages/staff/StaffHome.jsx'
+
+// Páginas por rol: se descargan solo cuando se visitan (paquete inicial más ligero).
+const AdminHome = lazy(() => import('./pages/admin/AdminHome.jsx'))
+const Catalogs = lazy(() => import('./pages/admin/Catalogs.jsx'))
+const Donations = lazy(() => import('./pages/admin/Donations.jsx'))
+const EventsAdmin = lazy(() => import('./pages/admin/EventsAdmin.jsx'))
+const Fees = lazy(() => import('./pages/admin/Fees.jsx'))
+const Users = lazy(() => import('./pages/admin/Users.jsx'))
+const Checkout = lazy(() => import('./pages/fan/Checkout.jsx'))
+const MyDonations = lazy(() => import('./pages/fan/MyDonations.jsx'))
+const MyTickets = lazy(() => import('./pages/fan/MyTickets.jsx'))
+const TicketView = lazy(() => import('./pages/fan/TicketView.jsx'))
+const OrganizerHome = lazy(() => import('./pages/organizer/OrganizerHome.jsx'))
+const SalesSetup = lazy(() => import('./pages/organizer/SalesSetup.jsx'))
+const Staff = lazy(() => import('./pages/organizer/Staff.jsx'))
+const StaffHome = lazy(() => import('./pages/staff/StaffHome.jsx'))
+const Profile = lazy(() => import('./pages/Profile.jsx'))
+const PaymentForm = lazy(() => import('./components/PaymentForm.jsx'))
 
 export default function App() {
   return (
+    <Suspense fallback={<Spinner label="Cargando…" />}>
     <Routes>
       <Route element={<Layout />}>
         {/* Públicas */}
@@ -68,5 +73,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

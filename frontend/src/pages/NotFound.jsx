@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState.jsx'
 export default function NotFound() {
   return (
     <div className="card">
+      <h1 className="sr-only">Página no encontrada</h1>
       <EmptyState
         icon="?"
         title="Página no encontrada"
