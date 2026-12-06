@@ -89,6 +89,8 @@ Jenkins corre ambas en cada push y publica los reportes JUnit del backend.
 
 ## Despliegue en el EC2 (Jenkins)
 
+> Guía completa paso a paso, con dominios, HTTPS, checklist y problemas comunes: [`docs/DESPLIEGUE-EC2.md`](docs/DESPLIEGUE-EC2.md).
+
 Requisitos en el servidor (ver README de ring-match):
 
 - Plataforma compartida levantada (`infra/plataforma`): `plataforma-nginx`, `plataforma-certbot` y `plataforma-mysql`, redes `plataforma-web` y `plataforma-db`.

@@ -73,9 +73,13 @@ pipeline {
                 sh '''
                     docker network inspect plataforma-web >/dev/null
                     docker network inspect plataforma-db  >/dev/null
-                    estado=$(docker inspect -f '{{.State.Health.Status}}' "$PLATAFORMA_MYSQL")
-                    [ "$estado" = healthy ] || { echo "MySQL compartido no está listo ($estado)"; exit 1; }
-                    echo "Plataforma lista"
+                    # El healthcheck puede decir "healthy" mientras MySQL todavía se inicializa con un
+                    # servidor temporal sin red; se espera hasta que acepte conexiones TCP (hasta 5 min).
+                    for i in $(seq 1 60); do
+                      docker exec "$PLATAFORMA_MYSQL" mysqladmin ping -h127.0.0.1 --silent >/dev/null 2>&1 && { echo "Plataforma lista"; exit 0; }
+                      echo "Esperando MySQL compartido ($i/60)..."; sleep 5
+                    done
+                    echo "MySQL compartido no responde"; exit 1
                 '''
             }
         }
