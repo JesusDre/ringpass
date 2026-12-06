@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JwtServiceTest {
     static RingPassProperties props(String secret) {
-        return new RingPassProperties(new RingPassProperties.Jwt(secret, 8), null, null, null, false);
+        return new RingPassProperties(new RingPassProperties.Jwt(secret, 8), null, null, null, false, null);
     }
 
     @Test

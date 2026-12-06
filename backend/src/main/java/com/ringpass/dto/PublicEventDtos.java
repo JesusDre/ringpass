@@ -37,8 +37,8 @@ public final class PublicEventDtos {
 
     public record ZoneInfo(Long id, String name, String description, BigDecimal price, int available,
                            boolean lowStock, boolean soldOut) {
-        public static ZoneInfo of(EventZone z) {
-            int available = z.getAvailable();
+        public static ZoneInfo of(EventZone z, long held) {
+            int available = (int) Math.max(0, z.getAvailable() - held);
             return new ZoneInfo(z.getId(), z.getZoneType().getName(), z.getZoneType().getDescription(), z.getPrice(),
                     available, available > 0 && available <= Math.max(1, z.getCapacity() * LOW_STOCK_RATIO),
                     available == 0);

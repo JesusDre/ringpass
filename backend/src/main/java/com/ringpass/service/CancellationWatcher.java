@@ -6,13 +6,24 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Cada 5 minutos revisa si algún evento con venta se canceló en RingMatch (RF-13). */
+/** Tareas programadas: cancelaciones en RingMatch (RF-13) y vencimiento de apartados (RF-22). */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "ringpass.jobs.enabled", havingValue = "true", matchIfMissing = true)
 public class CancellationWatcher {
     private final EventSalesService eventSales;
+    private final HoldService holds;
+
+    /** Cada minuto marca como vencidos los apartados que pasaron sus 10 minutos. */
+    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT1M")
+    public void expireHolds() {
+        try {
+            holds.expireOld();
+        } catch (RuntimeException e) {
+            log.error("No se pudieron vencer los apartados", e);
+        }
+    }
 
     @Scheduled(initialDelayString = "PT1M", fixedDelayString = "${ringpass.jobs.cancellation-check:PT5M}")
     public void check() {
