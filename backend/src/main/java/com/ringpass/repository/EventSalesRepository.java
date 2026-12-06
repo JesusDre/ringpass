@@ -24,6 +24,8 @@ public interface EventSalesRepository extends JpaRepository<EventSales, Long> {
 
     boolean existsByEventId(Long eventId);
 
+    Optional<EventSales> findByEventIdAndOrganizerId(Long eventId, Long organizerId);
+
     @EntityGraph(attributePaths = {"venue"})
     List<EventSales> findAllByOrganizerIdOrderByIdDesc(Long organizerId);
 

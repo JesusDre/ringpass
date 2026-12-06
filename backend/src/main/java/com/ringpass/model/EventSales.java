@@ -10,6 +10,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Venta de boletos de un evento de RingMatch: quién la organiza, dónde y en qué estado está. */
 @Entity
@@ -43,6 +45,12 @@ public class EventSales {
     private int maxPerOrder = 6;
 
     private LocalDateTime cancelledAt;
+
+    /** Taquilleros que pueden validar boletos de este evento. */
+    @ManyToMany
+    @JoinTable(name = "event_staff", joinColumns = @JoinColumn(name = "event_sales_id"),
+            inverseJoinColumns = @JoinColumn(name = "staff_id"))
+    private Set<User> staff = new HashSet<>();
 
     @Version
     private long version;

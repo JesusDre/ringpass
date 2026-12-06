@@ -14,6 +14,7 @@ import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import NotFound from './pages/NotFound.jsx'
 import OrganizerHome from './pages/organizer/OrganizerHome.jsx'
+import SalesSetup from './pages/organizer/SalesSetup.jsx'
 import Staff from './pages/organizer/Staff.jsx'
 import Profile from './pages/Profile.jsx'
 import Register from './pages/Register.jsx'
@@ -46,6 +47,7 @@ export default function App() {
         <Route element={<RequireAuth roles={[ROLES.ORGANIZER]} />}>
           <Route path="organizador" element={<OrganizerHome />} />
           <Route path="organizador/taquilleros" element={<Staff />} />
+          <Route path="organizador/eventos/:eventId" element={<SalesSetup />} />
         </Route>
         <Route element={<RequireAuth roles={[ROLES.STAFF]} />}>
           <Route path="taquilla" element={<StaffHome />} />
