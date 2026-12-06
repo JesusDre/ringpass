@@ -1,0 +1,46 @@
+# RingPass (backend + frontend). La base de datos y el proxy HTTPS NO van aquí:
+# se usan los de la plataforma compartida del EC2 (infra/plataforma del repositorio ring-match).
+#   - backend  -> red "plataforma-db"  -> MySQL compartido (host "mysql"), base ringpass_<ambiente>
+#   - frontend -> red "plataforma-web" -> Nginx de borde con el alias <ambiente>-ringpass-web
+# Ningún contenedor publica puertos en el host.
+# Proyecto compose por ambiente: ringpass-test / ringpass-prod (ver Jenkinsfile).
+services:
+  backend:
+    build: ./backend
+    image: ringpass-backend:${APP_ENV:-local}
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://${DB_HOST:-mysql}:3306/${DB_NAME:?Define DB_NAME}?serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: ${DB_USER:?Define DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+      BACKEND_PORT: "8080"
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-8}
+      QR_SECRET: ${QR_SECRET:?Define QR_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ringpass.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      TZ: America/Mexico_City
+    expose: ["8080"]
+    networks: [internal, db]
+
+  frontend:
+    build: ./frontend
+    image: ringpass-frontend:${APP_ENV:-local}
+    restart: unless-stopped
+    depends_on: [backend]
+    expose: ["80"]
+    networks:
+      internal:
+      web:
+        aliases:
+          - ${APP_ENV:-local}-ringpass-web   # debe coincidir con SITES en infra/plataforma/.env
+
+networks:
+  internal:
+  db:
+    name: plataforma-db
+    external: true
+  web:
+    name: plataforma-web
+    external: true
