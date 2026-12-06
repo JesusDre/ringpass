@@ -42,6 +42,7 @@ public class EventSalesService {
     private final UserRepository users;
     private final VenueRepository venues;
     private final Clock clock;
+    private final RefundService refunds;
 
     // ---------- SuperAdmin ----------
     /** Próximos eventos de RingMatch que pueden venderse, con su venta si ya existe. */
@@ -106,8 +107,8 @@ public class EventSalesService {
 
     // ---------- Vigilancia de cancelaciones ----------
     /**
-     * Suspende la venta de los eventos que se cancelaron en RingMatch. Devuelve cuántos cambió.
-     * Los reembolsos de las órdenes pagadas se agregan en #22.
+     * Suspende la venta de los eventos que se cancelaron en RingMatch y reembolsa sus órdenes pagadas.
+     * Devuelve cuántos eventos cambió.
      */
     @Transactional
     public int suspendCancelledEvents() {
@@ -122,8 +123,10 @@ public class EventSalesService {
             if (e == null || RmEvent.CANCELLED.equals(e.getStatus())) {
                 s.setSalesStatus(SalesStatus.CANCELLED);
                 s.setCancelledAt(LocalDateTime.now(clock));
+                int refunded = refunds.refundAll(s);
                 changed++;
-                log.warn("Venta {} suspendida: el evento {} se canceló en RingMatch", s.getId(), s.getEventId());
+                log.warn("Venta {} suspendida: el evento {} se canceló en RingMatch; {} órdenes reembolsadas",
+                        s.getId(), s.getEventId(), refunded);
             }
         }
         return changed;

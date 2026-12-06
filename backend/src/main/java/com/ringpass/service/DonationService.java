@@ -78,8 +78,11 @@ public class DonationService {
 
     @Transactional(readOnly = true)
     public EventDonations forEvent(Long eventId) {
+        Set<Long> onCard = new HashSet<>();
+        rmBouts.card(eventId).forEach(b -> { onCard.add(b.getRedCorner().getId()); onCard.add(b.getBlueCorner().getId()); });
         List<FighterTotal> totals = donations.summaryByEvent(eventId).stream()
-                .map(r -> new FighterTotal((Long) r[0], (BigDecimal) r[1], ((Number) r[2]).longValue())).toList();
+                .map(r -> new FighterTotal((Long) r[0], (String) r[3], (BigDecimal) r[1], ((Number) r[2]).longValue(),
+                        onCard.contains((Long) r[0]))).toList();
         List<PublicMessage> msgs = donations.recentWithMessage(eventId, PageRequest.of(0, 8)).stream()
                 .map(d -> new PublicMessage(publicName(d), d.getBoxerName(), d.getAmount(), d.getMessage(), d.getCreatedAt()))
                 .toList();

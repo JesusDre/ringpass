@@ -29,7 +29,7 @@ public final class DonationDtos {
                               BigDecimal platformFee, BigDecimal netAmount, String message, boolean anonymous,
                               String paymentMethod, String cardLast4, String paymentRef, LocalDateTime createdAt) {}
 
-    public record FighterTotal(Long boxerId, BigDecimal total, long donors) {}
+    public record FighterTotal(Long boxerId, String boxerName, BigDecimal total, long donors, boolean onCard) {}
 
     public record PublicMessage(String donor, String boxerName, BigDecimal amount, String message, LocalDateTime createdAt) {}
 

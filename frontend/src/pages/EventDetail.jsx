@@ -169,6 +169,17 @@ export default function EventDetail() {
         <section className="card" aria-labelledby="cartelera-title">
           <h2 id="cartelera-title">Cartelera</h2>
           <FightCard card={event.card} totals={totals} onSupport={onSupport} />
+          {(donations.data?.fighters ?? []).filter((f) => !f.onCard).length > 0 && (
+            <div className="withdrawn">
+              <h3>Ya no pelean en esta función</h3>
+              <p className="muted small">Sus donaciones se conservan a su nombre.</p>
+              <ul>
+                {donations.data.fighters.filter((f) => !f.onCard).map((f) => (
+                  <li key={f.boxerId}>{f.boxerName} · {formatMoney(f.total)} de {f.donors} {f.donors === 1 ? 'persona' : 'personas'}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       </div>
 

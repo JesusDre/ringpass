@@ -9,9 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface DonationRepository extends JpaRepository<Donation, Long> {
-    /** Por peleador en un evento: [boxerId, total, donantes distintos]. */
+    /** Por peleador en un evento: [boxerId, total, donantes distintos, nombre]. */
     @Query("""
-            select d.boxerId, sum(d.amount), count(distinct d.user.id) from Donation d
+            select d.boxerId, sum(d.amount), count(distinct d.user.id), max(d.boxerName) from Donation d
             where d.eventId = :eventId group by d.boxerId
             """)
     List<Object[]> summaryByEvent(@Param("eventId") Long eventId);
