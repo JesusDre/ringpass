@@ -9,6 +9,7 @@ import Fees from './pages/admin/Fees.jsx'
 import Users from './pages/admin/Users.jsx'
 import EventDetail from './pages/EventDetail.jsx'
 import Events from './pages/Events.jsx'
+import PaymentForm from './components/PaymentForm.jsx'
 import Checkout from './pages/fan/Checkout.jsx'
 import MyTickets from './pages/fan/MyTickets.jsx'
 import Landing from './pages/Landing.jsx'
@@ -55,7 +56,7 @@ export default function App() {
         </Route>
         <Route element={<RequireAuth roles={[ROLES.FAN]} />}>
           <Route path="mis-boletos" element={<MyTickets />} />
-          <Route path="compra/:holdId" element={<Checkout />} />
+          <Route path="compra/:holdId" element={<Checkout PaymentForm={PaymentForm} />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
