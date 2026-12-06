@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { errorMessage, fieldErrors } from '../../api/client.js'
 import { salesConfigApi } from '../../api/eventSales.js'
 import ErrorState from '../../components/ErrorState.jsx'
+import EventReportCard from '../../components/EventReportCard.jsx'
 import FormAlert from '../../components/FormAlert.jsx'
 import Spinner from '../../components/Spinner.jsx'
 import { useToast } from '../../components/toastContext.js'
@@ -276,6 +277,8 @@ export default function SalesSetup() {
           )}
         </div>
       </section>
+
+      {config.status !== 'DRAFT' && <EventReportCard eventId={eventId} />}
 
       {!readOnly && (
         <>

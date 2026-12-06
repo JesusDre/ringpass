@@ -664,3 +664,10 @@ img, svg { display: block; max-width: 100%; }
 .withdrawn { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .withdrawn h3 { font-size: 1rem; margin: 0; }
 .withdrawn ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* ---------- Reportes ---------- */
+.bar { height: 6px; border-radius: 999px; background: var(--surface-2); margin-top: 6px; overflow: hidden; max-width: 220px; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.plain-list { margin: 0; padding-left: 18px; }
+.dashboard { margin-bottom: 24px; }
+.dashboard h3 { font-size: 1.1rem; margin: 0; }
