@@ -101,4 +101,31 @@ public class Scenario {
     public long hold(String fan, long zoneId, int qty) throws Exception {
         return body(call(fan, post("/api/holds"), Map.of("zoneId", zoneId, "quantity", qty))).get("id").asLong();
     }
+
+    /** Taquillero del organizador actual, asignado (o no) al evento; devuelve su token. */
+    public String staff(boolean assign) throws Exception {
+        String mail = "taq-" + uid() + "@ringpass.test";
+        JsonNode c = body(call(organizer, post("/api/organizer/staff"),
+                Map.of("firstName", "Tomás", "lastName", "García", "email", mail, "phone", "7770000000")));
+        String temp = c.get("temporaryPassword").asText();
+        String t = body(call(login(mail, temp), put("/api/me/password"),
+                Map.of("currentPassword", temp, "newPassword", "Taquilla123!"))).get("token").asText();
+        if (assign) {
+            call(organizer, put("/api/organizer/events/" + eventId + "/staff"),
+                    Map.of("staffIds", List.of(c.get("account").get("id").asLong())));
+        }
+        return t;
+    }
+
+    /** Compra boletos pagando por transferencia simulada y devuelve sus QR. */
+    public List<String> buy(String fan, long zoneId, int qty) throws Exception {
+        long hold = hold(fan, zoneId, qty);
+        JsonNode order = body(call(fan, post("/api/holds/" + hold + "/checkout"),
+                Map.of("paymentMethod", "TRANSFER_SIM", "idempotencyKey", UUID.randomUUID().toString())));
+        List<String> qrs = new java.util.ArrayList<>();
+        for (JsonNode t : body(call(fan, get("/api/tickets/mine"), null))) {
+            if (t.get("orderId").asLong() == order.get("id").asLong()) qrs.add(t.get("qr").asText());
+        }
+        return qrs;
+    }
 }
