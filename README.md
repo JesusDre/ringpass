@@ -47,6 +47,32 @@ Ambos proyectos corren en el mismo EC2 sobre la plataforma compartida (`infra/pl
 - **Un solo Nginx HTTPS** con Certbot: `ringpass.duckdns.org` y `ringpass-test.duckdns.org`.
 - RingPass lee eventos, peleas y peleadores de RingMatch mediante **vistas de solo lectura** (`rm_*`) en su propia base; nunca escribe en la base de RingMatch.
 
+## Ejecutar en local
+
+Requisito: RingMatch corriendo en local con su plataforma compartida (en el repositorio ring-match: `./scripts/local-up.sh`).
+
+```bash
+./scripts/local-up.sh
+```
+
+Abre http://localhost:8089. El script crea `.env` desde `.env.example` si no existe, crea la base `ringpass_local` en `plataforma-mysql`, crea las vistas `rm_*` sobre `ringmatch_local` y levanta backend y frontend.
+
+Detener: `docker compose -p ringpass-local down`.
+
+### Desarrollo con recarga en caliente
+
+```bash
+cd backend && DB_URL="jdbc:mysql://localhost:3307/ringpass_local" DB_USER=ringpass_local DB_PASSWORD=... ./mvnw spring-boot:run
+cd frontend && npm install && npm run dev   # Vite reenvía /api a localhost:8080
+```
+
+### Pruebas
+
+```bash
+cd backend && ./mvnw test
+cd frontend && npm run lint && npm run build
+```
+
 ## Flujo de ramas
 
 ```

@@ -102,9 +102,10 @@ RingPass es un sistema con repositorio, frontend, backend, base de datos y jobs 
 | `ringmatch_<ambiente>` | RingMatch | Ninguno directo. Solo a través de 5 vistas de lectura. |
 | `ringpass_<ambiente>` | RingPass | Total (usuario `ringpass_<ambiente>`). |
 
-**Vistas de lectura.** En `ringpass_<ambiente>` se crean las vistas `rm_events`, `rm_bouts`, `rm_boxers`, `rm_gyms` y `rm_weight_categories`, que apuntan a las tablas de `ringmatch_<ambiente>` **del mismo ambiente** y exponen solo las columnas necesarias. Las crea `root` desde el pipeline (§7.1) con `SQL SECURITY DEFINER`, así que:
+**Vistas de lectura.** En `ringpass_<ambiente>` se crean las vistas `rm_events`, `rm_bouts`, `rm_boxers`, `rm_gyms` y `rm_weight_categories`, que apuntan a las tablas de `ringmatch_<ambiente>` **del mismo ambiente** y exponen solo las columnas necesarias. Las crea `root` desde el pipeline (§7.1). Su dueño (`DEFINER`) es `lector_ringmatch_<ambiente>`, una cuenta **bloqueada** (no puede iniciar sesión) que solo tiene `SELECT` sobre esas 5 tablas, así que:
 
 - el usuario de RingPass **no tiene ningún permiso** sobre la base de RingMatch (se respeta "usuarios sin acceso cruzado" de la plataforma);
+- las vistas son de solo lectura de verdad: un `INSERT`, `UPDATE` o `DELETE` a través de ellas se rechaza;
 - test nunca lee datos de prod, y viceversa;
 - RingPass lee en vivo, sin duplicar datos ni sincronizar por HTTP;
 - el código de RingPass no depende del nombre de la base de RingMatch.
@@ -323,7 +324,7 @@ Prioridad: **A** = obligatoria para la entrega, **M** = deseable, **B** = si da 
 | RNF-25 | Dominios DuckDNS `ringpass` y `ringpass-test` apuntando a la IP del EC2 (se agregan al script de DuckDNS). Se agregan a `SITES` (`ringpass.duckdns.org=prod-ringpass-web ringpass-test.duckdns.org=test-ringpass-web`) y se emiten sus certificados con `init-ssl.sh` de la plataforma; la renovación la hace `plataforma-certbot`. |
 | RNF-26 | `.env.example` documentado en el repositorio; `.env` real excluido por `.gitignore`. |
 | RNF-27 | Historial de commits creíble: cada commit referencia un issue (`#n`) y se integra por PR de `develop` a `test` y de `test` a `prod`. |
-| RNF-28 | RingPass se conecta con el usuario MySQL `ringpass_<ambiente>` (no root), que solo tiene permisos sobre su base. Las vistas `rm_*` se mapean como entidades `@Immutable` (`@Table(name = "rm_events")`, etc.). |
+| RNF-28 | RingPass se conecta con el usuario MySQL `ringpass_<ambiente>` (no root), que solo tiene permisos sobre su base. Las vistas `rm_*` tienen como dueño una cuenta bloqueada con solo `SELECT`, por lo que no admiten escrituras, y se mapean como entidades `@Immutable` (`@Table(name = "rm_events")`, etc.). |
 | RNF-29 | Las tablas de RingPass se crean y versionan con Flyway en `ringpass_<ambiente>` (`db/migration/V1__…`); `spring.jpa.hibernate.ddl-auto=validate`. |
 | RNF-30 | En pruebas automatizadas (H2) se crean tablas `rm_*` mínimas con las mismas columnas que las vistas para que las pruebas no dependan de la base real. |
 
@@ -336,7 +337,7 @@ Prioridad: **A** = obligatoria para la entrega, **M** = deseable, **B** = si da 
 | Vista | Tabla origen en `ringmatch_<ambiente>` | Columnas expuestas |
 |---|---|---|
 | `rm_events` | `events` | id, name, description, event_date, venue, status |
-| `rm_bouts` | `bouts` | id, event_id, red_corner_id, blue_corner_id, bout_order, rounds |
+| `rm_bouts` | `bouts` | id, event_id, red_corner_id, blue_corner_id, weight_category_id, bout_order, rounds |
 | `rm_boxers` | `boxers` | id, first_name, last_name, gym_id, weight_category_id, active |
 | `rm_gyms` | `gyms` | id, name |
 | `rm_weight_categories` | `weight_categories` | id, name |
@@ -386,20 +387,29 @@ Etapa **"Base de datos"** del `Jenkinsfile`:
 1. Crea base y usuario con el script de la plataforma (idempotente):
    `docker exec -e BASES="$DB_NAME:$DB_USER:$DB_PASSWORD" plataforma-mysql /docker-entrypoint-initdb.d/10-bases.sh`
 2. Verifica que existan las tablas de `$RINGMATCH_DB` (RingMatch desplegado en ese ambiente).
-3. Crea o reemplaza las vistas como `root` dentro del contenedor (la clave nunca sale del contenedor):
+3. Ejecuta `scripts/vistas-ringmatch.sh`, que como `root` dentro del contenedor (la clave nunca sale de él) crea la cuenta bloqueada de solo lectura y las vistas:
 
 ```sql
--- se ejecuta con: docker exec -i plataforma-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
-CREATE OR REPLACE SQL SECURITY DEFINER VIEW ringpass_test.rm_events AS
+CREATE USER IF NOT EXISTS 'lector_ringmatch_test'@'localhost' ACCOUNT LOCK;
+GRANT SELECT ON ringmatch_test.events            TO 'lector_ringmatch_test'@'localhost';
+GRANT SELECT ON ringmatch_test.bouts             TO 'lector_ringmatch_test'@'localhost';
+GRANT SELECT ON ringmatch_test.boxers            TO 'lector_ringmatch_test'@'localhost';
+GRANT SELECT ON ringmatch_test.gyms              TO 'lector_ringmatch_test'@'localhost';
+GRANT SELECT ON ringmatch_test.weight_categories TO 'lector_ringmatch_test'@'localhost';
+
+CREATE OR REPLACE DEFINER='lector_ringmatch_test'@'localhost' SQL SECURITY DEFINER
+  VIEW ringpass_test.rm_events AS
   SELECT id, name, description, event_date, venue, status FROM ringmatch_test.events;
-CREATE OR REPLACE SQL SECURITY DEFINER VIEW ringpass_test.rm_bouts AS
-  SELECT id, event_id, red_corner_id, blue_corner_id, bout_order, rounds FROM ringmatch_test.bouts;
-CREATE OR REPLACE SQL SECURITY DEFINER VIEW ringpass_test.rm_boxers AS
+CREATE OR REPLACE DEFINER='lector_ringmatch_test'@'localhost' SQL SECURITY DEFINER
+  VIEW ringpass_test.rm_bouts AS
+  SELECT id, event_id, red_corner_id, blue_corner_id, weight_category_id, bout_order, rounds FROM ringmatch_test.bouts;
+CREATE OR REPLACE DEFINER='lector_ringmatch_test'@'localhost' SQL SECURITY DEFINER
+  VIEW ringpass_test.rm_boxers AS
   SELECT id, first_name, last_name, gym_id, weight_category_id, active FROM ringmatch_test.boxers;
-CREATE OR REPLACE SQL SECURITY DEFINER VIEW ringpass_test.rm_gyms AS
-  SELECT id, name FROM ringmatch_test.gyms;
-CREATE OR REPLACE SQL SECURITY DEFINER VIEW ringpass_test.rm_weight_categories AS
-  SELECT id, name FROM ringmatch_test.weight_categories;
+CREATE OR REPLACE DEFINER='lector_ringmatch_test'@'localhost' SQL SECURITY DEFINER
+  VIEW ringpass_test.rm_gyms AS SELECT id, name FROM ringmatch_test.gyms;
+CREATE OR REPLACE DEFINER='lector_ringmatch_test'@'localhost' SQL SECURITY DEFINER
+  VIEW ringpass_test.rm_weight_categories AS SELECT id, name FROM ringmatch_test.weight_categories;
 ```
 
 (En prod se generan igual con `ringpass_prod` y `ringmatch_prod`, a partir de `DB_NAME` y `RINGMATCH_DB`.)
