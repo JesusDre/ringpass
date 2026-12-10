@@ -40,20 +40,6 @@ function Upcoming() {
 export default function Landing() {
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">
-          Vive el boxeo amateur <span>desde la primera fila</span>
-        </h1>
-        <p>
-          Boletos para las funciones publicadas en RingMatch y donaciones para los peleadores que
-          suben al ring.
-        </p>
-        <div className="hero-actions">
-          <Link to="/eventos" className="btn btn-accent">
-            Ver eventos
-          </Link>
-        </div>
-      </section>
 
       <Upcoming />
 
