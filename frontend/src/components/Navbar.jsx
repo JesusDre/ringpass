@@ -18,7 +18,7 @@ export default function Navbar() {
     <header className="navbar">
       <nav className="container navbar-inner" aria-label="Principal">
         <Link to="/" className="brand" aria-label="RingPass, inicio">
-          <img src="/favicon.svg" alt="" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
           <span className="brand-text">
             Ring<span>Pass</span>
           </span>
