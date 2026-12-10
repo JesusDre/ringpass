@@ -19,7 +19,7 @@ if [ "$estado" != healthy ]; then
   exit 1
 fi
 docker network inspect plataforma-db  >/dev/null
-docker network inspect plataforma-web >/dev/null 2>&1 || docker network create plataforma-web
+docker network inspect proxy-net >/dev/null 2>&1 || docker network create proxy-net
 
 echo "==> Base de datos de RingPass"
 docker exec -e BASES="$(val DB_NAME):$(val DB_USER):$(val DB_PASSWORD)" plataforma-mysql \

@@ -10,12 +10,10 @@ const FEATURES = [
     text: 'Elige zona y cantidad, paga y recibe tus boletos con QR al instante.',
   },
   {
-    icon: '🥊',
     title: 'Apoya a tu peleador',
     text: 'Dona directo a quien pelea en la cartelera y ve cuánto lleva recaudado.',
   },
   {
-    icon: '✅',
     title: 'Acceso sin filas',
     text: 'En la puerta escanean tu QR. Cada boleto es único y solo sirve una vez.',
   },

@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component {
         <p>{chunk ? 'Recarga para continuar.' : 'Puedes recargar la página o volver al inicio.'}</p>
         <div className="hero-actions">
           <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Recargar</button>
-          <a href="/" className="btn btn-ghost">Ir al inicio</a>
+          <a href={import.meta.env.BASE_URL} className="btn btn-ghost">Ir al inicio</a>
         </div>
       </div>
     )
