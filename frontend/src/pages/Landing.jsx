@@ -5,7 +5,6 @@ import useAsync from '../hooks/useAsync.js'
 
 const FEATURES = [
   {
-    icon: '🎟️',
     title: 'Compra en 3 pasos',
     text: 'Elige zona y cantidad, paga y recibe tus boletos con QR al instante.',
   },
@@ -41,7 +40,10 @@ export default function Landing() {
   return (
     <>
       <Upcoming />
-      
+
+
+
+
       <section aria-label="Qué puedes hacer" className="grid-3">
         {FEATURES.map((f) => (
           <article key={f.title} className="card feature">
