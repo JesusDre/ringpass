@@ -52,7 +52,7 @@ docker ps --format '{{.Names}}\t{{.Status}}' | grep -E 'plataforma|ringmatch'
 3. Verifica desde tu computadora que resuelvan a la IP del EC2:
 
    ```bash
-   getent hosts ringpass-int.duckdns.org ringpass-int-test.duckdns.org
+   getent hosts boxring.duckdns.org/ringpass/ boxring.duckdns.org/ringpass-test/
    ```
 
 ## 2. HTTPS en el Nginx compartido (issue #6)
@@ -68,13 +68,13 @@ nano .env      # en SITES cambia proyecto2 por ringpass (ver abajo)
 `SITES` debe quedar así (una sola línea):
 
 ```
-SITES=ringmatch.duckdns.org=prod-ringmatch-web ringmatch-test.duckdns.org=test-ringmatch-web ringpass-int.duckdns.org=prod-ringpass-web ringpass-int-test.duckdns.org=test-ringpass-web
+SITES=ringmatch.duckdns.org=prod-ringmatch-web ringmatch-test.duckdns.org=test-ringmatch-web boxring.duckdns.org/ringpass/=prod-ringpass-web boxring.duckdns.org/ringpass-test/=test-ringpass-web
 ```
 
 Mientras pruebas puedes usar `CERTBOT_STAGING=1` para no topar el límite de Let's Encrypt; para la entrega
 vuelve a `0`, borra `certbot/conf/live/ringpass*` y corre otra vez `./init-ssl.sh`.
 
-> Hasta que RingPass se despliegue, `https://ringpass-int.duckdns.org` responde 502: Nginx ya tiene el certificado
+> Hasta que RingPass se despliegue, `https://boxring.duckdns.org/ringpass/` responde 502: Nginx ya tiene el certificado
 > pero el contenedor `prod-ringpass-web` aún no existe. Es normal.
 
 ## 3. Credenciales en Jenkins
@@ -115,8 +115,8 @@ Sube cada archivo como *Secret file* y borra las copias locales. Nunca los subas
 
 | Job | Branch Specifier | URL final |
 |---|---|---|
-| `ringpass-test` | `*/test` | https://ringpass-int-test.duckdns.org |
-| `ringpass-prod` | `*/prod` | https://ringpass-int.duckdns.org |
+| `ringpass-test` | `*/test` | https://boxring.duckdns.org/ringpass-test/ |
+| `ringpass-prod` | `*/prod` | https://boxring.duckdns.org/ringpass/ |
 
 En cada uno:
 
@@ -143,17 +143,17 @@ main (subida inicial) ─ develop ──PR──► test ──PR──► prod
 ```
 
 1. PR **develop → test** y merge → Jenkins despliega `ringpass-test`.
-2. Prueba en https://ringpass-int-test.duckdns.org (checklist de abajo).
-3. PR **test → prod** y merge → Jenkins despliega `ringpass-prod` en https://ringpass-int.duckdns.org.
+2. Prueba en https://boxring.duckdns.org/ringpass-test/ (checklist de abajo).
+3. PR **test → prod** y merge → Jenkins despliega `ringpass-prod` en https://boxring.duckdns.org/ringpass/.
 
 ## 7. Checklist después de cada despliegue
 
 ```bash
 # En el EC2
 docker ps --format '{{.Names}}\t{{.Status}}\t{{.Ports}}' | grep ringpass   # sin puertos publicados
-curl -sI https://ringpass-int-test.duckdns.org | head -1                       # HTTP/2 200
-curl -s  https://ringpass-int-test.duckdns.org/api/events | head -c 200         # JSON del catálogo
-curl -sI http://ringpass-int-test.duckdns.org | grep -i location               # redirige a https
+curl -sI https://boxring.duckdns.org/ringpass-test/ | head -1                       # HTTP/2 200
+curl -s  https://boxring.duckdns.org/ringpass-test//api/events | head -c 200         # JSON del catálogo
+curl -sI http://boxring.duckdns.org/ringpass-test/ | grep -i location               # redirige a https
 ```
 
 En el navegador:

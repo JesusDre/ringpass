@@ -44,7 +44,7 @@ ringpass/
 Ambos proyectos corren en el mismo EC2 sobre la plataforma compartida (`infra/plataforma` de ring-match):
 
 - **Un solo MySQL** (`plataforma-mysql`) con bases separadas: `ringpass_test` y `ringpass_prod`.
-- **Un solo Nginx HTTPS** con Certbot: `ringpass-int.duckdns.org` y `ringpass-int-test.duckdns.org`.
+- **Un solo Nginx HTTPS** con Certbot: `boxring.duckdns.org/ringpass/` y `boxring.duckdns.org/ringpass-test/`.
 - RingPass lee eventos, peleas y peleadores de RingMatch mediante **vistas de solo lectura** (`rm_*`) en su propia base; nunca escribe en la base de RingMatch.
 
 ## Ejecutar en local
@@ -123,8 +123,8 @@ Borra `WEB_HOST_PORT`: solo se usa en local.
 
 | Job | Rama | Secret file | URL |
 |---|---|---|---|
-| `ringpass-test` | `*/test` | `ringpass-test-env` | https://ringpass-int-test.duckdns.org |
-| `ringpass-prod` | `*/prod` | `ringpass-prod-env` | https://ringpass-int.duckdns.org |
+| `ringpass-test` | `*/test` | `ringpass-test-env` | https://boxring.duckdns.org/ringpass-test/ |
+| `ringpass-prod` | `*/prod` | `ringpass-prod-env` | https://boxring.duckdns.org/ringpass/ |
 
 En cada job:
 
@@ -152,7 +152,7 @@ Con esto, un merge a `test` solo despliega test y uno a `prod` solo despliega pr
 En `infra/plataforma/.env` del EC2 agrega a `SITES`:
 
 ```
-ringpass-int.duckdns.org=prod-ringpass-web ringpass-int-test.duckdns.org=test-ringpass-web
+boxring.duckdns.org/ringpass/=prod-ringpass-web boxring.duckdns.org/ringpass-test/=test-ringpass-web
 ```
 
 y emite los certificados con `init-ssl.sh` de la plataforma (issue #6).
@@ -162,8 +162,8 @@ y emite los certificados con `init-ssl.sh` de la plataforma (issue #6).
 ```
 main (subida inicial, ya no se toca)
  └─ develop         ← trabajo diario, cada commit referencia su issue (#n)
-     └─ PR → test   ← despliega https://ringpass-int-test.duckdns.org (job ringpass-test)
-         └─ PR → prod ← despliega https://ringpass-int.duckdns.org (job ringpass-prod)
+     └─ PR → test   ← despliega https://boxring.duckdns.org/ringpass-test/ (job ringpass-test)
+         └─ PR → prod ← despliega https://boxring.duckdns.org/ringpass/ (job ringpass-prod)
 ```
 
 El plan de trabajo está en los [issues](https://github.com/JesusDre/ringpass/issues).

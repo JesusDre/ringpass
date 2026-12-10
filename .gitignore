@@ -1,6 +1,7 @@
 # Variables de entorno (nunca se suben; en Jenkins van como Secret file)
 .env
 .env.*
+ci.env
 !.env.example
 
 # Java / Maven

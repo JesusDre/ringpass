@@ -4,7 +4,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
     <div className="auth-shell">
       <div className="card auth-card">
         <header className="auth-header">
-          <img src="/favicon.svg" alt="" width="44" height="44" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="44" height="44" />
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </header>
