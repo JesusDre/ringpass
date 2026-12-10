@@ -28,7 +28,7 @@ export default function TicketView() {
       <p className="breadcrumb no-print"><Link to="/mis-boletos">← Mis boletos</Link></p>
       <article className="ticket-card">
         <header>
-          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="32" height="32" />
           <span>RingPass</span>
           <span className={`badge ${st.className}`}>{st.label}</span>
         </header>

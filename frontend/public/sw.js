@@ -5,15 +5,17 @@
  * - Mis boletos y mis compras: primero red; sin conexión, la última copia (RF-45).
  * - El resto de la API nunca se guarda (datos que deben estar al día).
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `ringpass-shell-${VERSION}`
 const ASSETS = `ringpass-assets-${VERSION}`
 const API = 'ringpass-api'
-const OFFLINE_API = ['/api/tickets/mine', '/api/orders/mine', '/api/donations/mine']
+// La app puede vivir en una subruta (/ringpass/): todo se calcula desde el alcance del service worker.
+const BASE = new URL(self.registration.scope).pathname
+const OFFLINE_API = ['api/tickets/mine', 'api/orders/mine', 'api/donations/mine'].map((p) => BASE + p)
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL).then((c) => c.addAll(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'])),
+    caches.open(SHELL).then((c) => c.addAll(['./', 'index.html', 'favicon.svg', 'manifest.webmanifest', 'icons/icon-192.png'])),
   )
   self.skipWaiting()
 })
@@ -40,11 +42,11 @@ self.addEventListener('fetch', (event) => {
 
   if (OFFLINE_API.includes(url.pathname)) {
     event.respondWith(networkFirst(req, API))
-  } else if (url.pathname.startsWith('/api/')) {
+  } else if (url.pathname.startsWith(BASE + 'api/')) {
     return // siempre a la red
   } else if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('/index.html')))
-  } else if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
+    event.respondWith(fetch(req).catch(() => caches.match(BASE + 'index.html')))
+  } else if (url.pathname.startsWith(BASE + 'assets/') || url.pathname.startsWith(BASE + 'icons/')) {
     event.respondWith(cacheFirst(req, ASSETS))
   }
 })
