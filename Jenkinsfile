@@ -1,8 +1,8 @@
 // Pipeline de RingPass. En Jenkins se crean DOS jobs tipo "Pipeline" que leen este archivo:
-//   ringpass-test  -> rama */test  -> https://ringpass-int-test.duckdns.org
-//   ringpass-prod  -> rama */prod  -> https://ringpass-int.duckdns.org
+//   ringpass-test  -> rama */test  -> https://boxring.duckdns.org/ringpass-test/  (ringpass-front-test / ringpass-back-test)
+//   ringpass-prod  -> rama */prod  -> https://boxring.duckdns.org/ringpass/       (ringpass-front / ringpass-back)
 // Requisitos en el servidor:
-//   - la plataforma compartida (infra/plataforma del repositorio ring-match) ya levantada
+//   - infra-proxy (único Nginx con 80/443, red proxy-net) y plataforma-mysql (red plataforma-db)
 //   - RingMatch desplegado en el mismo ambiente (RingPass lee sus eventos por vistas de solo lectura)
 // Credenciales en Jenkins (nada sensible en el repositorio):
 //   Jenkins              Username with password (usuario + token de GitHub) para clonar
@@ -40,6 +40,13 @@ pipeline {
                     env.DEPLOY_ENV = branch
                     env.COMPOSE_PROJECT = "${env.APP_NAME}-${branch}"
                     env.ENV_CREDENTIAL = "${env.APP_NAME}-${branch}-env"
+                    // Nombres y ruta por ambiente (no son secretos, por eso no van en el Secret file)
+                    def suffix = branch == 'prod' ? '' : '-test'
+                    env.WEB_PATH = "/${env.APP_NAME}${suffix}/"
+                    writeFile file: 'ci.env', text: """NAME_SUFFIX=${suffix}
+VITE_BASE=${env.WEB_PATH}
+BACKEND_HOST=${env.APP_NAME}-back${suffix}
+"""
                     currentBuild.displayName = "#${env.BUILD_NUMBER} ${branch}"
                 }
                 sh 'git log -1 --oneline'
@@ -71,7 +78,7 @@ pipeline {
         stage('Plataforma compartida') {
             steps {
                 sh '''
-                    docker network inspect plataforma-web >/dev/null
+                    docker network create proxy-net 2>/dev/null || true   # red del proxy (la usa infra-proxy)
                     docker network inspect plataforma-db  >/dev/null
                     # El healthcheck puede decir "healthy" mientras MySQL todavía se inicializa con un
                     # servidor temporal sin red; se espera hasta que acepte conexiones TCP (hasta 5 min).
@@ -103,7 +110,7 @@ pipeline {
         stage('Build de imágenes') {
             steps {
                 withCredentials([file(credentialsId: env.ENV_CREDENTIAL, variable: 'ENV_FILE')]) {
-                    sh 'docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" build --pull'
+                    sh 'docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" --env-file ci.env build --pull'
                 }
             }
         }
@@ -113,7 +120,11 @@ pipeline {
         stage('Despliegue') {
             steps {
                 withCredentials([file(credentialsId: env.ENV_CREDENTIAL, variable: 'ENV_FILE')]) {
-                    sh 'docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" up -d --force-recreate --remove-orphans'
+                    sh '''
+                        docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" --env-file ci.env up -d --force-recreate --remove-orphans
+                        # El front se recreó con otra IP: el proxy recarga para resolverlo de nuevo
+                        docker exec infra-proxy nginx -s reload 2>/dev/null || echo "infra-proxy no está levantado todavía"
+                    '''
                 }
             }
         }
@@ -122,7 +133,7 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: env.ENV_CREDENTIAL, variable: 'ENV_FILE')]) {
                     sh '''
-                        dc() { docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" "$@"; }
+                        dc() { docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" --env-file ci.env "$@"; }
                         for i in $(seq 1 30); do
                           if dc exec -T backend curl -fs http://localhost:8080/actuator/health | grep -q UP; then
                             echo "Backend saludable"

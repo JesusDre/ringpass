@@ -1,13 +1,17 @@
-# RingPass (backend + frontend). La base de datos y el proxy HTTPS NO van aquí:
-# se usan los de la plataforma compartida del EC2 (infra/plataforma del repositorio ring-match).
-#   - backend  -> red "plataforma-db"  -> MySQL compartido (host "mysql"), base ringpass_<ambiente>
-#   - frontend -> red "plataforma-web" -> Nginx de borde con el alias <ambiente>-ringpass-web
-# Ningún contenedor publica puertos en el host.
-# Proyecto compose por ambiente: ringpass-test / ringpass-prod (ver Jenkinsfile).
+# RingPass (backend + frontend) de UN ambiente. El proxy y MySQL NO van aquí:
+#   - infra-proxy (fuera de los repos): único Nginx con 80/443, red "proxy-net",
+#     https://boxring.duckdns.org/ringpass/ -> ringpass-front · /ringpass-test/ -> ringpass-front-test
+#   - plataforma-mysql: MySQL compartido, red "plataforma-db", base ringpass_<ambiente>
+# Redes:
+#   front -> proxy-net (lo ve el proxy) + red interna del proyecto (ve a su backend)
+#   back  -> red interna del proyecto + plataforma-db (MySQL). Nunca en proxy-net ni con puertos.
+# Ninguno publica puertos. Variables por ambiente (las genera el Jenkinsfile en ci.env):
+#   NAME_SUFFIX ("" en prod, "-test" en test), VITE_BASE (/ringpass/ o /ringpass-test/), BACKEND_HOST.
 services:
   backend:
     build: ./backend
     image: ringpass-backend:${APP_ENV:-local}
+    container_name: ringpass-back${NAME_SUFFIX--local}
     restart: unless-stopped
     environment:
       DB_URL: jdbc:mysql://${DB_HOST:-mysql}:3306/${DB_NAME:?Define DB_NAME}?serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true&useSSL=false
@@ -31,24 +35,28 @@ services:
       start_period: 90s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_BASE: ${VITE_BASE:-/}
     image: ringpass-frontend:${APP_ENV:-local}
+    container_name: ringpass-front${NAME_SUFFIX--local}
     restart: unless-stopped
+    environment:
+      # Backend al que reenvía /api/ (por la red interna): ringpass-back o ringpass-back-test
+      BACKEND_HOST: ${BACKEND_HOST:-backend}
     depends_on:
       backend:
         condition: service_healthy
     expose: ["80"]
-    networks:
-      internal:
-      web:
-        aliases:
-          - ${APP_ENV:-local}-ringpass-web   # debe coincidir con SITES en infra/plataforma/.env
+    networks: [internal, proxy]
 
 networks:
   internal:
+    name: ringpass${NAME_SUFFIX--local}-internal
   db:
     name: plataforma-db
     external: true
-  web:
-    name: plataforma-web
+  proxy:
+    name: proxy-net
     external: true

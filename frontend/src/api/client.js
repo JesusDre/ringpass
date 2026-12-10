@@ -40,8 +40,9 @@ export function cacheUser(user) {
   }
 }
 
-/** Cliente HTTP de la API. En Docker, Nginx reenvía /api al backend; en desarrollo lo hace Vite. */
-const api = axios.create({ baseURL: '/api', timeout: 15000 })
+/** Cliente HTTP de la API, relativo a la ruta de la app (/ringpass/api/...). En Docker, el Nginx del front
+ * reenvía /api al backend; en desarrollo lo hace Vite. */
+const api = axios.create({ baseURL: `${import.meta.env.BASE_URL}api`, timeout: 15000 })
 
 api.interceptors.request.use((config) => {
   const token = readToken()
