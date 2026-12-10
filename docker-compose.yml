@@ -31,7 +31,10 @@ services:
       start_period: 90s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_BASE: ${PUBLIC_PATH:-/}   # ruta bajo la que el proxy publica la app
     image: ringpass-frontend:${APP_ENV:-local}
     restart: unless-stopped
     depends_on:
@@ -42,7 +45,7 @@ services:
       internal:
       web:
         aliases:
-          - ${APP_ENV:-local}-ringpass-web   # debe coincidir con SITES en infra/plataforma/.env
+          - ${APP_ENV:-local}-ringpass-web   # debe coincidir con ROUTES en infra/plataforma/.env
 
 networks:
   internal:

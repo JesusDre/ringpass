@@ -1,7 +1,11 @@
 import axios from 'axios'
 
-export const TOKEN_KEY = 'ringpass.token'
-const USER_KEY = 'ringpass.user'
+// Varios ambientes comparten dominio (https://ringmatch.duckdns.org/<ambiente>/ringpass/):
+// las claves incluyen la ruta base para que test y prod no compartan sesión.
+const BASE = import.meta.env.BASE_URL
+const SUFIJO = BASE === '/' ? '' : `:${BASE}`
+export const TOKEN_KEY = `ringpass.token${SUFIJO}`
+const USER_KEY = `ringpass.user${SUFIJO}`
 /** Evento que avisa a la app que la sesión venció o fue revocada. */
 export const SESSION_EXPIRED = 'ringpass:session-expired'
 
@@ -41,7 +45,7 @@ export function cacheUser(user) {
 }
 
 /** Cliente HTTP de la API. En Docker, Nginx reenvía /api al backend; en desarrollo lo hace Vite. */
-const api = axios.create({ baseURL: '/api', timeout: 15000 })
+const api = axios.create({ baseURL: `${BASE}api`, timeout: 15000 })
 
 api.interceptors.request.use((config) => {
   const token = readToken()

@@ -4,16 +4,19 @@
  * - Navegación: primero red; sin conexión, la app guardada.
  * - Mis boletos y mis compras: primero red; sin conexión, la última copia (RF-45).
  * - El resto de la API nunca se guarda (datos que deben estar al día).
+ * Todas las rutas son relativas al scope (ej. /ringpass-test/ringpass/), y los nombres de caché lo
+ * incluyen para que dos ambientes en el mismo dominio no compartan datos.
  */
-const VERSION = 'v1'
-const SHELL = `ringpass-shell-${VERSION}`
-const ASSETS = `ringpass-assets-${VERSION}`
-const API = 'ringpass-api'
-const OFFLINE_API = ['/api/tickets/mine', '/api/orders/mine', '/api/donations/mine']
+const VERSION = 'v2'
+const BASE = new URL(self.registration.scope).pathname // termina en "/"
+const SHELL = `ringpass-shell-${VERSION}-${BASE}`
+const ASSETS = `ringpass-assets-${VERSION}-${BASE}`
+const API = `ringpass-api-${BASE}`
+const OFFLINE_API = ['api/tickets/mine', 'api/orders/mine', 'api/donations/mine'].map((p) => BASE + p)
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL).then((c) => c.addAll(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png'])),
+    caches.open(SHELL).then((c) => c.addAll(['', 'index.html', 'favicon.svg', 'manifest.webmanifest', 'icons/icon-192.png'].map((p) => BASE + p))),
   )
   self.skipWaiting()
 })
@@ -21,7 +24,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => ![SHELL, ASSETS, API].includes(k)).map((k) => caches.delete(k))),
+      Promise.all(keys.filter((k) => k.endsWith(`-${BASE}`) || !k.includes('/')).filter((k) => ![SHELL, ASSETS, API].includes(k)).map((k) => caches.delete(k))),
     ),
   )
   self.clients.claim()
@@ -40,11 +43,11 @@ self.addEventListener('fetch', (event) => {
 
   if (OFFLINE_API.includes(url.pathname)) {
     event.respondWith(networkFirst(req, API))
-  } else if (url.pathname.startsWith('/api/')) {
+  } else if (url.pathname.startsWith(`${BASE}api/`)) {
     return // siempre a la red
   } else if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('/index.html')))
-  } else if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
+    event.respondWith(fetch(req).catch(() => caches.match(`${BASE}index.html`)))
+  } else if (url.pathname.startsWith(`${BASE}assets/`) || url.pathname.startsWith(`${BASE}icons/`)) {
     event.respondWith(cacheFirst(req, ASSETS))
   }
 })
@@ -64,7 +67,7 @@ async function networkFirst(req, cacheName) {
 }
 
 async function cacheFirst(req, cacheName) {
-  const cached = await caches.match(req)
+  const cached = await (await caches.open(cacheName)).match(req)
   if (cached) return cached
   const res = await fetch(req)
   if (res.ok) (await caches.open(cacheName)).put(req, res.clone())

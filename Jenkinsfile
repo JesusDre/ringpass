@@ -1,6 +1,6 @@
 // Pipeline de RingPass. En Jenkins se crean DOS jobs tipo "Pipeline" que leen este archivo:
-//   ringpass-test  -> rama */test  -> https://ringpass-int-test.duckdns.org
-//   ringpass-prod  -> rama */prod  -> https://ringpass-int.duckdns.org
+//   ringpass-test  -> rama */test  -> https://ringmatch.duckdns.org/ringpass-test/ringpass/
+//   ringpass-prod  -> rama */prod  -> https://ringmatch.duckdns.org/ringpass/ringpass/
 // Requisitos en el servidor:
 //   - la plataforma compartida (infra/plataforma del repositorio ring-match) ya levantada
 //   - RingMatch desplegado en el mismo ambiente (RingPass lee sus eventos por vistas de solo lectura)
@@ -40,6 +40,8 @@ pipeline {
                     env.DEPLOY_ENV = branch
                     env.COMPOSE_PROJECT = "${env.APP_NAME}-${branch}"
                     env.ENV_CREDENTIAL = "${env.APP_NAME}-${branch}-env"
+                    // Debe coincidir con ROUTES en infra/plataforma/.env del servidor (repo ring-match)
+                    env.PUBLIC_PATH = branch == 'prod' ? "/${env.APP_NAME}/${env.APP_NAME}/" : "/${env.APP_NAME}-${branch}/${env.APP_NAME}/"
                     currentBuild.displayName = "#${env.BUILD_NUMBER} ${branch}"
                 }
                 sh 'git log -1 --oneline'

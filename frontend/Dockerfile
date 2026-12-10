@@ -4,6 +4,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# Ruta pública de la app (ej. /ringpass-test/ringpass/). La define docker-compose desde PUBLIC_PATH.
+ARG VITE_BASE=/
+ENV VITE_BASE=$VITE_BASE
 RUN npm run build
 
 # ---------- Nginx sirve la SPA y reenvía /api al backend ----------
