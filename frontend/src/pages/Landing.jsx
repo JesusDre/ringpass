@@ -41,7 +41,6 @@ export default function Landing() {
   return (
     <>
       <Upcoming />
-
       <section aria-label="Qué puedes hacer" className="grid-3">
         {FEATURES.map((f) => (
           <article key={f.title} className="card feature">
