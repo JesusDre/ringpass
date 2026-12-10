@@ -6,7 +6,7 @@ import useAsync from '../hooks/useAsync.js'
 const FEATURES = [
   {
     icon: '🎟️',
-    title: 'Compra en 3 pasos',
+    title: 'Compra en pocos pasos',
     text: 'Elige zona y cantidad, paga y recibe tus boletos con QR al instante.',
   },
   {
